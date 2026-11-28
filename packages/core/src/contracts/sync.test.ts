@@ -43,6 +43,11 @@ describe('error contracts', () => {
       'UNKNOWN_SALE_LINE',
       'SALE_VOIDED',
       'SALE_NOT_VOIDABLE',
+      'INVALID_CREDENTIALS',
+      'LOGIN_LOCKED',
+      'DUPLICATE_SKU',
+      'DUPLICATE_BARCODE',
+      'NOT_EDITABLE',
     ]);
     expect(accepts(errorCodeSchema, 'SEQ_GAP')).toBe(true);
     expect(accepts(errorCodeSchema, 'NOPE')).toBe(false);

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseEnv } from './env.js';
 
 const DATABASE_URL = 'postgresql://pos:s3cret@127.0.0.1:5432/pos';
+const ADMIN_JWT_SECRET = 'a-secret-of-at-least-thirty-two-characters';
 
 describe('parseEnv', () => {
   it('applies defaults for development', () => {
@@ -16,7 +17,15 @@ describe('parseEnv', () => {
       RATE_LIMIT_PER_MINUTE: 120,
       ENROL_RATE_LIMIT_PER_MINUTE: 10,
       DEMO_MODE: false,
+      ADMIN_JWT_SECRET: expect.any(String) as string,
     });
+  });
+
+  it('makes a new admin secret for each run when none is set outside production', () => {
+    const [first, second] = [1, 2].map(() => parseEnv({ DATABASE_URL }).ADMIN_JWT_SECRET);
+
+    expect(first!.length).toBeGreaterThanOrEqual(32);
+    expect(second).not.toBe(first);
   });
 
   it('reads and converts every value', () => {
@@ -31,6 +40,7 @@ describe('parseEnv', () => {
         RATE_LIMIT_PER_MINUTE: '300',
         ENROL_RATE_LIMIT_PER_MINUTE: '5',
         DEMO_MODE: 'true',
+        ADMIN_JWT_SECRET,
         UNRELATED: 'ignored',
       }),
     ).toEqual({
@@ -43,6 +53,7 @@ describe('parseEnv', () => {
       RATE_LIMIT_PER_MINUTE: 300,
       ENROL_RATE_LIMIT_PER_MINUTE: 5,
       DEMO_MODE: true,
+      ADMIN_JWT_SECRET,
     });
   });
 
@@ -73,8 +84,19 @@ describe('parseEnv', () => {
     ['TRUST_PROXY_HOPS', { DATABASE_URL, TRUST_PROXY_HOPS: 'true' }],
     ['DEMO_MODE', { DATABASE_URL, DEMO_MODE: 'yes' }],
     ['DEMO_MODE', { DATABASE_URL, DEMO_MODE: '1' }],
+    ['ADMIN_JWT_SECRET', { DATABASE_URL, ADMIN_JWT_SECRET: 'too-short' }],
+    [
+      'ADMIN_JWT_SECRET',
+      { DATABASE_URL, NODE_ENV: 'production', CORS_ORIGINS: 'https://pos.example.com' },
+    ],
   ])('names %s when it is invalid: %o', (name, source) => {
     expect(() => parseEnv(source)).toThrow(name);
+  });
+
+  it('never repeats a short admin secret in the error', () => {
+    expect(() => parseEnv({ DATABASE_URL, ADMIN_JWT_SECRET: 'hunter2' })).toThrow(
+      expect.objectContaining({ message: expect.not.stringContaining('hunter2') as string }),
+    );
   });
 
   it('never repeats a value in the error, which could be a secret', () => {

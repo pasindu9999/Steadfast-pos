@@ -5,6 +5,9 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+/** The back office is online only, behind its own sign-in (ARCH §7.1). */
+const BACK_OFFICE = { regex: '/admin(/|$)', message: 'The till must not use the back office.' };
+
 export default defineConfig(
   globalIgnores(['**/dist/', '**/dist-seed/', '**/coverage/', '**/.turbo/', '**/src/generated/']),
   js.configs.recommended,
@@ -54,10 +57,17 @@ export default defineConfig(
         {
           patterns: [
             { regex: '/sync(/|$)', message: 'Local code must not depend on the network layer.' },
+            BACK_OFFICE,
           ],
         },
       ],
     },
+  },
+  // The rest of the till: it may sync, but it never reaches into the back office.
+  {
+    files: ['apps/pos/src/{sync,ui}/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [BACK_OFFICE] }] },
   },
   prettier,
 );

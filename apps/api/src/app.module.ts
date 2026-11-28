@@ -10,7 +10,10 @@ import { rateLimitOptions } from './common/rate-limit.js';
 import { ConfigModule } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { ReceiptsModule } from './modules/receipts/receipts.module.js';
 import { SyncModule } from './modules/sync/sync.module.js';
 import { TerminalsModule } from './modules/terminals/terminals.module.js';
@@ -29,6 +32,9 @@ export class AppModule {
         TerminalsModule,
         SyncModule,
         ReceiptsModule,
+        AdminModule,
+        CatalogModule,
+        InventoryModule,
       ],
       providers: [
         { provide: APP_GUARD, useClass: ThrottlerGuard },

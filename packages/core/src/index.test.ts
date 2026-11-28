@@ -32,6 +32,16 @@ describe('@pos/core', () => {
     'receiptLookupResponseSchema',
     'receiptQrSchema',
     'encodeReceiptQr',
+    'suggestSku',
+    'buildVariantMatrix',
+    'sizeSortFor',
+    'adminLoginRequestSchema',
+    'createProductRequestSchema',
+    'receiveStockRequestSchema',
+    'adminProductListResponseSchema',
+    'adminProductResponseSchema',
+    'adminSessionResponseSchema',
+    'duplicateValuesSchema',
   ])('exports %s from the package root', (name) => {
     expect(core).toHaveProperty(name);
   });

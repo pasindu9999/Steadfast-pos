@@ -99,7 +99,7 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 ## Phase 8 — Deployment, back office and end-to-end tests (≈ 4 h)
 - [x] **P8-1** 🟥 Neon project (Singapore), Render web service (Singapore, Starter or Free for the demo) with `prisma migrate deploy`, Cloudflare Pages for `apps/pos` with `VITE_API_URL`; production seed run.
   - AC: the public URLs work, and a demo terminal can be enrolled using codes listed in the README.
-- [ ] **P8-2** 🟥 Minimal back office (online): product list, create a product plus the size × colour variant matrix, edit price/SKU/barcode, receive stock (movement), archive.
+- [x] **P8-2** 🟥 Minimal back office (online): product list, create a product plus the size × colour variant matrix, edit price/SKU/barcode, receive stock (movement), archive.
   - AC: a new product appears on the terminal after the next pull.
 - [ ] **P8-3** 🟨 Owner screens: discrepancy "count needed" list with an adjustment and reason; sync issues (parked and rejected); today's sales.
 - [ ] **P8-4** 🟥 `backup.yml`: nightly `pg_dump` → gzip → encrypt → upload to R2 (or a private artifact as a fallback), plus documented restore steps.
@@ -147,6 +147,9 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 ---
 
 ## Follow-ups (log items found during work; don't fix silently)
+- **No task yet:** the back office can't add a size or colour to an existing product, change one's size or colour, or manage categories.
+- **No task yet:** back-office sign-in is a short staff PIN, its lockout is in memory, and anyone who knows a store code can lock that store's sign-in for 5 minutes. A real shop needs a password or second factor (ARCH §11).
+- **No task yet:** two managers with the same PIN can't sign in to the back office, and nothing warns them why.
 - **Handoff, Phase 7 built (P7-1, P7-2):** `pwa/` (updater, idle rule, toast) with `pwa.config.ts`; `print/` (print service, `print.css`, auto-print, reprint); Playwright in `e2e/` with a stub API (ARCH §7.5, §7.6).
 - **Handoff, decisions made:** updates apply only on a tap between sales and never reload another busy tab; auto-print is off by default; the ABN is a placeholder; the print service adds the measured page length.
 - **Handoff, working here:** `pnpm e2e` builds first and rewrites `e2e/artifacts/*.pdf`; run `playwright install chromium` once; jsdom loads no images, so tests fire `load` on the QR before expecting a print.

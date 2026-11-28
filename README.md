@@ -96,6 +96,12 @@ To set up a terminal, open the POS, enter the API address (`http://localhost:300
 hosts need `https`) and an enrolment code. A browser profile can be enrolled once; clear the site's
 data to start again.
 
+## Back office
+
+Open `/admin` (or follow **Back office** on the staff login screen) and sign in with store code
+`S01` and the manager PIN. There you can search, create, edit and archive products and receive
+stock; tills get the changes at their next sync. It needs a connection, and a reload signs out.
+
 ## Printing
 
 Receipts print through the browser's print dialog, offline, to any printer the device knows. Press

@@ -24,6 +24,12 @@ export const ERROR_CODES = [
   'UNKNOWN_SALE_LINE',
   'SALE_VOIDED',
   'SALE_NOT_VOIDABLE',
+  // Back office.
+  'INVALID_CREDENTIALS',
+  'LOGIN_LOCKED',
+  'DUPLICATE_SKU',
+  'DUPLICATE_BARCODE',
+  'NOT_EDITABLE',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);
