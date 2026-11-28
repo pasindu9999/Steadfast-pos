@@ -30,6 +30,8 @@ export const ERROR_CODES = [
   'DUPLICATE_SKU',
   'DUPLICATE_BARCODE',
   'NOT_EDITABLE',
+  'STOCK_CHANGED',
+  'ALREADY_RESOLVED',
 ] as const;
 
 export const errorCodeSchema = z.enum(ERROR_CODES);

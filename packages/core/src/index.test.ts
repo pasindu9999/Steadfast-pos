@@ -42,6 +42,11 @@ describe('@pos/core', () => {
     'adminProductResponseSchema',
     'adminSessionResponseSchema',
     'duplicateValuesSchema',
+    'DISCREPANCY_REASONS',
+    'adminDiscrepanciesResponseSchema',
+    'resolveDiscrepancyRequestSchema',
+    'adminSyncIssuesResponseSchema',
+    'adminDailySalesResponseSchema',
   ])('exports %s from the package root', (name) => {
     expect(core).toHaveProperty(name);
   });

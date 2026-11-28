@@ -1,14 +1,19 @@
 /** The back office's calls to `/v1/admin` (ARCH Appendix A). */
 import {
   adminCategoriesResponseSchema,
+  adminDailySalesResponseSchema,
+  adminDiscrepanciesResponseSchema,
   type AdminLoginRequest,
   type AdminProductListQuery,
   adminProductListResponseSchema,
   adminProductResponseSchema,
   adminSessionResponseSchema,
+  adminSyncIssuesResponseSchema,
   type CreateProductRequest,
   type ReceiveStockRequest,
   receiveStockResponseSchema,
+  type ResolveDiscrepancyRequest,
+  resolveDiscrepancyResponseSchema,
   type UpdateProductRequest,
   type UpdateVariantRequest,
 } from '@pos/core';
@@ -59,6 +64,15 @@ export function createAdminApi({ baseUrl, token, fetchFn }: AdminApiOptions) {
       send('PATCH', `/variants/${id(variantId)}`, body, adminProductResponseSchema),
     receiveStock: (body: ReceiveStockRequest) =>
       send('POST', '/stock/receive', body, receiveStockResponseSchema),
+    discrepancies: () => get('/discrepancies', adminDiscrepanciesResponseSchema),
+    resolveDiscrepancy: (discrepancyId: string, body: ResolveDiscrepancyRequest) =>
+      send('PATCH', `/discrepancies/${id(discrepancyId)}`, body, resolveDiscrepancyResponseSchema),
+    syncIssues: () => get('/sync/issues', adminSyncIssuesResponseSchema),
+    /** Without a date, the store's today. */
+    dailySales: (date?: string) => {
+      const query = date ? `?${new URLSearchParams({ date }).toString()}` : '';
+      return get(`/sales/today${query}`, adminDailySalesResponseSchema);
+    },
   };
 }
 

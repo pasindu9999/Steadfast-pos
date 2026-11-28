@@ -10,6 +10,9 @@ const BY_CODE: Readonly<Record<string, string>> = {
   NOT_EDITABLE: 'This item can’t be changed.',
   DUPLICATE_ID:
     'This delivery was already recorded with other quantities. The stock shown is up to date: enter only what is still missing.',
+  STOCK_CHANGED:
+    'The stock changed since this list was loaded. It has been refreshed: check your count and save again.',
+  ALREADY_RESOLVED: 'This one is already resolved. The list has been refreshed.',
   VALIDATION_FAILED: 'The server refused those details. Check them and try again.',
 };
 

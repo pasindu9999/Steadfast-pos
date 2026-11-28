@@ -48,6 +48,8 @@ describe('error contracts', () => {
       'DUPLICATE_SKU',
       'DUPLICATE_BARCODE',
       'NOT_EDITABLE',
+      'STOCK_CHANGED',
+      'ALREADY_RESOLVED',
     ]);
     expect(accepts(errorCodeSchema, 'SEQ_GAP')).toBe(true);
     expect(accepts(errorCodeSchema, 'NOPE')).toBe(false);

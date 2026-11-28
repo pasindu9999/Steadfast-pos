@@ -5,6 +5,13 @@ import { ConnectionNotice } from './ConnectionNotice';
 import { useAdmin, useAdminSession } from './context';
 import { LINK } from './styles';
 
+const PAGES = [
+  { to: '/admin/products', name: 'Products' },
+  { to: '/admin/discrepancies', name: 'Count needed' },
+  { to: '/admin/sync-issues', name: 'Sync issues' },
+  { to: '/admin/sales', name: 'Sales' },
+];
+
 export function AdminLayout() {
   const { services, connection } = useAdmin();
   const signedIn = useAdminSession((state) => state.signedIn);
@@ -16,10 +23,16 @@ export function AdminLayout() {
       <header className="flex flex-wrap items-center gap-4 border-b-2 border-slate-900 px-4 py-2">
         <h1 className="text-lg font-bold">Back office</h1>
         <span>{store.name}</span>
-        <nav aria-label="Back office" className="flex gap-4">
-          <NavLink to="/admin/products" className={LINK}>
-            Products
-          </NavLink>
+        <nav aria-label="Back office" className="flex flex-wrap gap-4">
+          {PAGES.map(({ to, name }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) => `${LINK} ${isActive ? 'decoration-4' : ''}`}
+            >
+              {name}
+            </NavLink>
+          ))}
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-4">
           <span>

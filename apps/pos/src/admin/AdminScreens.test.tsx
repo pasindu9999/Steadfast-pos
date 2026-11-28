@@ -34,6 +34,9 @@ describe('back office sign-in', () => {
     '/admin/products/new',
     `/admin/products/${PRODUCT_ID}`,
     `/admin/products/${PRODUCT_ID}/receive`,
+    '/admin/discrepancies',
+    '/admin/sync-issues',
+    '/admin/sales',
     '/admin/anything',
   ])('guards %s, asking the server for nothing', async (route) => {
     const server = fakeAdminServer();
@@ -157,5 +160,15 @@ describe('without a connection', () => {
     await user.click(screen.getByRole('button', { name: 'Check again' }));
 
     expect(await screen.findByRole('link', { name: 'Linen Shirt' })).toBeTruthy();
+  });
+});
+
+describe('the back office menu', () => {
+  it.each(['Count needed', 'Sync issues', 'Sales', 'Products'])('opens %s', async (name) => {
+    const { user } = renderAdmin(fakeAdminServer(), { route: '/admin/products/new' });
+
+    await user.click(await screen.findByRole('link', { name }));
+
+    expect(await screen.findByRole('heading', { name, level: 2 })).toBeTruthy();
   });
 });

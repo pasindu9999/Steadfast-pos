@@ -5,6 +5,8 @@ import {
   adminLoginRequestSchema,
   adminProductListQuerySchema,
   createProductRequestSchema,
+  adminDailySalesQuerySchema,
+  resolveDiscrepancyRequestSchema,
   MAX_PRODUCT_VARIANTS,
   MAX_STOCK_QTY,
   PRODUCT_COLOUR_MAX_LENGTH,
@@ -197,4 +199,49 @@ describe('adminProductListQuerySchema', () => {
       expect(adminProductListQuerySchema.safeParse(value).success).toBe(false);
     },
   );
+});
+
+describe('resolveDiscrepancyRequestSchema', () => {
+  const request = { countedQty: 0, onHandSeen: -1, reason: 'missed_receipt', note: null };
+
+  it.each(['missed_receipt', 'unlogged_return', 'theft_or_loss', 'miscount'])(
+    'accepts the reason %s',
+    (reason) => {
+      expect(resolveDiscrepancyRequestSchema.parse({ ...request, reason })).toEqual({
+        ...request,
+        reason,
+      });
+    },
+  );
+
+  it('reads a blank note as none', () => {
+    expect(resolveDiscrepancyRequestSchema.parse({ ...request, note: '  ' }).note).toBeNull();
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ['no reason', { reason: undefined }],
+    ['an unknown reason', { reason: 'lost' }],
+    ['a negative count', { countedQty: -1 }],
+    ['part of a unit', { countedQty: 1.5 }],
+    ['an absurd count', { countedQty: MAX_STOCK_QTY + 1 }],
+    ['no level seen', { onHandSeen: undefined }],
+    ['a long note', { note: 'n'.repeat(201) }],
+  ])('refuses %s', (_, fields) => {
+    expect(resolveDiscrepancyRequestSchema.safeParse({ ...request, ...fields }).success).toBe(
+      false,
+    );
+  });
+});
+
+describe('adminDailySalesQuerySchema', () => {
+  it('takes a calendar date, or none for today', () => {
+    expect(adminDailySalesQuerySchema.parse({})).toEqual({});
+    expect(adminDailySalesQuerySchema.parse({ date: '2028-02-29' })).toEqual({
+      date: '2028-02-29',
+    });
+  });
+
+  it.each(['2026-02-29', '2026-13-01', '29/11/2026', 'today', ''])('refuses %o', (date) => {
+    expect(adminDailySalesQuerySchema.safeParse({ date }).success).toBe(false);
+  });
 });

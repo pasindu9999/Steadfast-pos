@@ -132,6 +132,7 @@ export interface ReturnOptions {
   returned?: [number, number][];
   restock?: boolean;
   method?: RefundMethod;
+  occurredAt?: string;
 }
 
 export function returnEvent(
@@ -159,7 +160,7 @@ export function returnEvent(
     seq,
     type: 'RETURN_COMPLETED',
     schemaVersion: 1,
-    occurredAt: new Date().toISOString(),
+    occurredAt: options.occurredAt ?? new Date().toISOString(),
     payload: {
       returnId: uuidv7(),
       returnNo: formatReturnNo({

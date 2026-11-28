@@ -1,6 +1,9 @@
 /** A back office API in memory: answers set per route, and a record of what was sent. */
 import type {
+  AdminDailySalesResponse,
+  AdminDiscrepancy,
   AdminProduct,
+  AdminSyncIssue,
   AdminProductListResponse,
   AdminSessionResponse,
   AdminVariant,
@@ -77,6 +80,90 @@ export const listFixture = (
   ...fields,
 });
 
+export const DISCREPANCY_ID = '50000000-0000-4000-8000-000000000001';
+
+export const discrepancyFixture = (fields: Partial<AdminDiscrepancy> = {}): AdminDiscrepancy => ({
+  id: DISCREPANCY_ID,
+  productId: PRODUCT_ID,
+  productName: 'Linen Shirt',
+  color: 'Black',
+  size: 'M',
+  sku: 'LIN-BLK-M',
+  onHand: -1,
+  onHandAtDetection: -1,
+  detectedAt: '2026-11-20T01:00:00.000Z',
+  trigger: { receiptNo: 'S01-T2-000001', terminalCode: 'T2' },
+  ...fields,
+});
+
+export const syncIssueFixture = (fields: Partial<AdminSyncIssue> = {}): AdminSyncIssue => ({
+  eventId: '60000000-0000-4000-8000-000000000001',
+  terminalCode: 'T1',
+  seq: 4,
+  type: 'RETURN_COMPLETED',
+  status: 'rejected',
+  errorCode: 'OVER_RETURN',
+  documentNo: 'R-S01-T1-000003',
+  occurredAt: '2026-11-20T01:00:00.000Z',
+  receivedAt: '2026-11-20T01:05:00.000Z',
+  ...fields,
+});
+
+export const dailySalesFixture = (
+  fields: Partial<AdminDailySalesResponse> = {},
+): AdminDailySalesResponse => ({
+  date: '2026-11-20',
+  timezone: 'Australia/Sydney',
+  totals: {
+    saleCount: 2,
+    salesCents: 26700,
+    taxCents: 2427,
+    cashCents: 8900,
+    cardCents: 17800,
+    voidCount: 1,
+    voidedCents: 3500,
+    returnCount: 1,
+    refundCents: 4500,
+    cashRefundCents: 0,
+    cardRefundCents: 4500,
+    netCents: 22200,
+  },
+  sales: [
+    {
+      id: '70000000-0000-4000-8000-000000000001',
+      receiptNo: 'S01-T1-000002',
+      terminalCode: 'T1',
+      occurredAt: '2026-11-20T02:00:00.000Z',
+      status: 'completed',
+      methods: ['card'],
+      totalCents: 17800,
+      flags: ['price_drift'],
+    },
+    {
+      id: '70000000-0000-4000-8000-000000000002',
+      receiptNo: 'S01-T1-000001',
+      terminalCode: 'T1',
+      occurredAt: '2026-11-20T01:00:00.000Z',
+      status: 'voided',
+      methods: ['cash'],
+      totalCents: 3500,
+      flags: [],
+    },
+  ],
+  returns: [
+    {
+      id: '80000000-0000-4000-8000-000000000001',
+      returnNo: 'R-S01-T2-000001',
+      receiptNo: 'S01-T1-000002',
+      terminalCode: 'T2',
+      occurredAt: '2026-11-20T03:00:00.000Z',
+      methods: ['card'],
+      refundCents: 4500,
+    },
+  ],
+  ...fields,
+});
+
 export interface SentRequest {
   /** `GET /admin/products` */
   route: string;
@@ -106,6 +193,9 @@ export function fakeAdminServer(routes: Record<string, Route> = {}) {
       'GET /admin/categories': { body: { categories: [{ id: SHIRTS_ID, name: 'Shirts' }] } },
       'GET /admin/products': { body: listFixture() },
       [`GET /admin/products/${PRODUCT_ID}`]: { body: { product: adminProductFixture() } },
+      'GET /admin/discrepancies': { body: { discrepancies: [discrepancyFixture()] } },
+      'GET /admin/sync/issues': { body: { issues: [syncIssueFixture()], total: 1 } },
+      'GET /admin/sales/today': { body: dailySalesFixture() },
       ...routes,
     } as Record<string, Route>,
     /** The requests made to one route. */

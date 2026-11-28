@@ -5,7 +5,14 @@ import { MISC_SKU } from '../catalogue.js';
 import { RECEIPT_CODE_PATTERN } from '../receipt-no.js';
 import { apiErrorSchema } from './errors.js';
 import { SKU_MAX_LENGTH } from './events.js';
-import { centsSchema, deviceIdSchema, utcDateTimeSchema, uuidSchema } from './primitives.js';
+import {
+  centsSchema,
+  deviceIdSchema,
+  seqSchema,
+  signedCentsSchema,
+  utcDateTimeSchema,
+  uuidSchema,
+} from './primitives.js';
 import { inventoryLevelSchema, staffRoleSchema } from './sync.js';
 
 // Short enough that `Name — Colour / Size` fits a sale line (ARCH §6.2).
@@ -242,3 +249,143 @@ export const receiveStockResponseSchema = z.object({
   inventory: z.array(inventoryLevelSchema),
 });
 export type ReceiveStockResponse = z.infer<typeof receiveStockResponseSchema>;
+
+// Count needed (ARCH §5.2) ------------------------------------------------------------
+
+export const DISCREPANCY_REASONS = [
+  'missed_receipt',
+  'unlogged_return',
+  'theft_or_loss',
+  'miscount',
+] as const;
+export const discrepancyReasonSchema = z.enum(DISCREPANCY_REASONS);
+export type DiscrepancyReason = z.infer<typeof discrepancyReasonSchema>;
+
+export const adminDiscrepancySchema = z.object({
+  id: uuidSchema,
+  productId: uuidSchema,
+  productName: z.string().min(1),
+  color: z.string().min(1),
+  size: z.string().min(1),
+  sku: z.string().min(1),
+  /** The level now, which the owner's count replaces. */
+  onHand: z.int32(),
+  onHandAtDetection: z.int32(),
+  detectedAt: utcDateTimeSchema,
+  /** The sale that took the stock below zero. */
+  trigger: z.object({ receiptNo: z.string(), terminalCode: z.string() }).nullable(),
+});
+export type AdminDiscrepancy = z.infer<typeof adminDiscrepancySchema>;
+
+/** The open discrepancies of the signed-in person's store, oldest first. */
+export const adminDiscrepanciesResponseSchema = z.object({
+  discrepancies: z.array(adminDiscrepancySchema),
+});
+export type AdminDiscrepanciesResponse = z.infer<typeof adminDiscrepanciesResponseSchema>;
+
+export const resolveDiscrepancyRequestSchema = z.object({
+  /** What is on the shelf. */
+  countedQty: z.int().min(0).max(MAX_STOCK_QTY),
+  /** The level the count was compared with. If it has changed since, nothing is written. */
+  onHandSeen: z.int32(),
+  reason: discrepancyReasonSchema,
+  note: optionalText(STOCK_NOTE_MAX_LENGTH),
+});
+export type ResolveDiscrepancyRequest = z.infer<typeof resolveDiscrepancyRequestSchema>;
+
+export const resolveDiscrepancyResponseSchema = z.object({
+  onHand: z.int32(),
+  /** The `adjustment` movement that was added; 0 when the count matched. */
+  adjustment: z.int32(),
+});
+export type ResolveDiscrepancyResponse = z.infer<typeof resolveDiscrepancyResponseSchema>;
+
+// Sync issues ---------------------------------------------------------------------------
+
+/** The most events the sync issues list returns, newest first. */
+export const MAX_SYNC_ISSUES = 200;
+
+/** An event that is waiting for another, or was refused (ARCH §4.4). Its payload is not sent. */
+export const adminSyncIssueSchema = z.object({
+  eventId: uuidSchema,
+  terminalCode: z.string().min(1),
+  seq: seqSchema,
+  /** Any string: an unknown type is itself a reason for rejection. */
+  type: z.string(),
+  status: z.enum(['parked', 'rejected']),
+  /** `null` while parked. */
+  errorCode: z.string().nullable(),
+  /** The receipt or return number, if the event holds a readable one. */
+  documentNo: z.string().nullable(),
+  occurredAt: utcDateTimeSchema,
+  receivedAt: utcDateTimeSchema,
+});
+export type AdminSyncIssue = z.infer<typeof adminSyncIssueSchema>;
+
+export const adminSyncIssuesResponseSchema = z.object({
+  issues: z.array(adminSyncIssueSchema),
+  /** All of them, which may be more than are listed. */
+  total: z.int().nonnegative(),
+});
+export type AdminSyncIssuesResponse = z.infer<typeof adminSyncIssuesResponseSchema>;
+
+// Daily sales ---------------------------------------------------------------------------
+
+export const adminDailySalesQuerySchema = z.object({
+  /** A calendar day in the store's time zone; today when omitted. */
+  date: z.iso.date().optional(),
+});
+export type AdminDailySalesQuery = z.infer<typeof adminDailySalesQuerySchema>;
+
+const countSchema = z.int().nonnegative();
+/** A day's total, which can pass the int4 limit of one document. */
+const totalCentsSchema = z.int();
+
+export const adminDailySalesResponseSchema = z.object({
+  date: z.iso.date(),
+  timezone: z.string().min(1),
+  totals: z.object({
+    /** Completed sales. A voided sale counts only under voids. */
+    saleCount: countSchema,
+    salesCents: totalCentsSchema,
+    /** GST in the completed sales, before returns. */
+    taxCents: totalCentsSchema,
+    cashCents: totalCentsSchema,
+    cardCents: totalCentsSchema,
+    voidCount: countSchema,
+    voidedCents: totalCentsSchema,
+    returnCount: countSchema,
+    /** Money handed back, cash rounding included. */
+    refundCents: totalCentsSchema,
+    cashRefundCents: totalCentsSchema,
+    cardRefundCents: totalCentsSchema,
+    /** Sales less refunds. */
+    netCents: totalCentsSchema,
+  }),
+  /** Newest first. */
+  sales: z.array(
+    z.object({
+      id: uuidSchema,
+      receiptNo: z.string(),
+      terminalCode: z.string(),
+      occurredAt: utcDateTimeSchema,
+      status: z.enum(['completed', 'voided']),
+      methods: z.array(z.string()),
+      totalCents: signedCentsSchema,
+      /** Such as `total_mismatch` (ARCH §5.4). */
+      flags: z.array(z.string()),
+    }),
+  ),
+  returns: z.array(
+    z.object({
+      id: uuidSchema,
+      returnNo: z.string(),
+      receiptNo: z.string(),
+      terminalCode: z.string(),
+      occurredAt: utcDateTimeSchema,
+      methods: z.array(z.string()),
+      refundCents: signedCentsSchema,
+    }),
+  ),
+});
+export type AdminDailySalesResponse = z.infer<typeof adminDailySalesResponseSchema>;

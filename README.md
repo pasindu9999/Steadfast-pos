@@ -102,6 +102,10 @@ Open `/admin` (or follow **Back office** on the staff login screen) and sign in 
 `S01` and the manager PIN. There you can search, create, edit and archive products and receive
 stock; tills get the changes at their next sync. It needs a connection, and a reload signs out.
 
+It also has **Count needed** (stock that went below zero: sync both tills, count, save with a
+reason), **Sync issues** (events the server is holding or refused) and **Sales** (one day's totals
+in the store's time zone).
+
 ## Printing
 
 Receipts print through the browser's print dialog, offline, to any printer the device knows. Press

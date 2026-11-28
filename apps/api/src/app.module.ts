@@ -15,6 +15,7 @@ import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { InventoryModule } from './modules/inventory/inventory.module.js';
 import { ReceiptsModule } from './modules/receipts/receipts.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { SyncModule } from './modules/sync/sync.module.js';
 import { TerminalsModule } from './modules/terminals/terminals.module.js';
 
@@ -35,6 +36,7 @@ export class AppModule {
         AdminModule,
         CatalogModule,
         InventoryModule,
+        ReportsModule,
       ],
       providers: [
         { provide: APP_GUARD, useClass: ThrottlerGuard },
