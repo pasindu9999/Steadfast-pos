@@ -97,7 +97,7 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
   - AC: print preview fits 80 mm with no clipping and the QR code is legible.
 
 ## Phase 8 — Deployment, back office and end-to-end tests (≈ 4 h)
-- [ ] **P8-1** 🟥 Neon project (Singapore), Render web service (Singapore, Starter or Free for the demo) with `prisma migrate deploy`, Cloudflare Pages for `apps/pos` with `VITE_API_URL`; production seed run.
+- [x] **P8-1** 🟥 Neon project (Singapore), Render web service (Singapore, Starter or Free for the demo) with `prisma migrate deploy`, Cloudflare Pages for `apps/pos` with `VITE_API_URL`; production seed run.
   - AC: the public URLs work, and a demo terminal can be enrolled using codes listed in the README.
 - [ ] **P8-2** 🟥 Minimal back office (online): product list, create a product plus the size × colour variant matrix, edit price/SKU/barcode, receive stock (movement), archive.
   - AC: a new product appears on the terminal after the next pull.
@@ -186,6 +186,7 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **No task yet:** the sale on the till and the cashier login are in memory, so a manual reload or a closed tab loses them (parked sales survive). An app update waits until no sale is open.
 - **No task yet:** returns are listed on the till only under their sale, so a return of a sale known only from its code is listed only while that code is looked up.
 - **P9-1:** the cash dialog needs scrolling on screens under about 820 px high.
+- **P9-1 / P9-2:** the enrolment screen has no styling: its fields have no borders, its button looks like text, and the tap targets are under 48 px. Seen on the live demo.
 - **P9-1:** on a tablet, the always-focused scan box may keep opening the on-screen keyboard.
 - **No task yet:** while a dialog is open a scan cannot confirm it, but its characters still land in the focused field.
 - **No task yet:** any cashier can resume or discard any parked sale, approvals included, and parked sales never expire.
