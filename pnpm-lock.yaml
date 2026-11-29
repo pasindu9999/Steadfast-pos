@@ -217,6 +217,9 @@ importers:
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4
+      api:
+        specifier: workspace:*
+        version: link:../apps/api
       pos:
         specifier: workspace:*
         version: link:../apps/pos

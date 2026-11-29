@@ -705,7 +705,8 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### 8.6 CI/CD
 - **On pull request**: install (pnpm cache) → lint → typecheck → unit tests → API integration tests (Testcontainers Postgres) → build.
-- **On `main`**: all of the above, plus the Playwright offline end-to-end tests. Cloudflare Pages and Render then auto-deploy. Database migrations are forward-only and must stay compatible with the previous version.
+- **On `main`**: all of the above, then a second job with the Playwright tests: the built app against a stub API, and against the built API with a Postgres service container. It can also be started by hand on any branch. Render deploys the API only once every check on the commit has passed, so a failing browser test holds the deploy; Cloudflare Pages deploys on the push without waiting. Database migrations are forward-only and must stay compatible with the previous version.
+- **After a deploy** (by hand): `pnpm --filter e2e e2e:smoke` checks the live health endpoint, CORS, cache headers, deep links and the offline reload, and changes nothing unless it is given an enrolment code.
 - **API compatibility**: the sync API is versioned (`/v1`) and accepts `schemaVersion`, so terminals running an older cached PWA keep syncing after a deploy.
 - **Nightly**: the backup workflow. A weekly automated check that the latest dump restores is **designed, not built in the MVP**, because it would put the private key in CI; the monthly drill is done by hand.
 
@@ -793,7 +794,9 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 | Unit (`core`) | Vitest, property tests | Totals reconcile. Discount allocations sum exactly. GST inclusive and exclusive. 5c rounding. Return refund calculation. |
 | Unit (POS data layer) | Vitest + fake-indexeddb | The checkout transaction is atomic. Counters are gap-free. Projected stock is correct. The outbox is ordered. |
 | Integration (API) | Vitest + Testcontainers Postgres | A duplicate push applies once. A sequence gap returns 409. Concurrent terminals produce −1 and one discrepancy. A parked return is applied when its sale arrives. Over-return is rejected. |
-| End-to-end | Playwright | Go offline (`context.setOffline(true)`) → reload → sell 3 → badge shows "3 unsynced" → reconnect → server has exactly 3. Two browser contexts as two terminals → −1 scenario. Offline return. Print view renders. |
+| End-to-end (app shell) | Playwright + stub API | Install, offline reload, updates that wait between sales, receipts on 80 mm paper. |
+| End-to-end (whole system) | Playwright + built API + Postgres | Go offline (`context.setOffline(true)`) → reload → sell 3 → badge shows 3 unsynced → reconnect → server has exactly 3. Two browser contexts as two terminals → −1 and one discrepancy. An offline return on the other terminal, from the receipt code, parks and then applies. Print view renders. Each test starts from the freshly seeded demo data, in a database of its own (local, named `…e2e…`; anything else is refused). |
+| Smoke (deployed) | Playwright, `E2E_BASE_URL` | Health, CORS, cache headers, deep link, offline reload of the live site. |
 | Manual | Real tablet + scanner + thermal printer | HID scan timing, print layout, PWA install, storage persistence |
 
 ---

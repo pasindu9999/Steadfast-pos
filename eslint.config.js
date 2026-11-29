@@ -9,7 +9,14 @@ import tseslint from 'typescript-eslint';
 const BACK_OFFICE = { regex: '/admin(/|$)', message: 'The till must not use the back office.' };
 
 export default defineConfig(
-  globalIgnores(['**/dist/', '**/dist-seed/', '**/coverage/', '**/.turbo/', '**/src/generated/']),
+  globalIgnores([
+    '**/dist/',
+    '**/dist-seed/',
+    '**/coverage/',
+    '**/.turbo/',
+    '**/playwright-report/',
+    '**/src/generated/',
+  ]),
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

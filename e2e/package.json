@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "e2e": "playwright test",
+    "e2e:smoke": "playwright test --project=smoke",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
@@ -12,6 +13,7 @@
     "@pos/core": "workspace:*",
     "@pos/tsconfig": "workspace:*",
     "@types/node": "24.19.4",
+    "api": "workspace:*",
     "pos": "workspace:*",
     "typescript": "6.0.3"
   }
