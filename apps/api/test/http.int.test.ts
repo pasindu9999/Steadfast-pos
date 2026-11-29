@@ -24,9 +24,14 @@ const errorCode = (body: unknown) => apiErrorSchema.parse(body).error.code;
 
 describe('HTTP baseline', () => {
   let app: TestApp;
+  const reported: unknown[] = [];
 
   beforeAll(async () => {
-    app = await startApp({ imports: [ProbeModule], env: { LOG_LEVEL: 'info' } });
+    app = await startApp({
+      imports: [ProbeModule],
+      env: { LOG_LEVEL: 'info' },
+      reporter: { report: (error) => void reported.push(error) },
+    });
   });
 
   afterAll(async () => {
@@ -120,6 +125,16 @@ describe('HTTP baseline', () => {
     expect(response.status).toBe(500);
     expect(errorCode(response.body)).toBe('INTERNAL_ERROR');
     expect(JSON.stringify(response.body)).not.toContain('hunter2');
+  });
+
+  it('reports unexpected errors, and no others, to error monitoring', async () => {
+    reported.length = 0;
+
+    await app.request('/v1/nope');
+    await app.request('/v1/sync/pull');
+    await app.request('/v1/probe/boom');
+
+    expect(reported).toMatchObject([{ message: 'internal detail: password=hunter2' }]);
   });
 
   it('logs requests without headers or client addresses', async () => {

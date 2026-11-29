@@ -159,6 +159,28 @@ A Free service that has been idle takes about a minute to answer its first reque
 The health check never queries the database, so Neon can still sleep. The monitor does keep the Free
 Render service awake, which fits within its 750 free hours a month for one service.
 
+## 10. Error monitoring (optional)
+
+Skip this and nothing is sent anywhere: both apps leave Sentry off until they are given a DSN. A
+report holds the error's type, where in the code it happened, a database or application error code,
+and the environment. It holds no error message, request, address, user or breadcrumb.
+
+- [ ] [Sentry](https://sentry.io) → create two projects, one **React** (the till) and one
+      **NestJS** (the API). Ignore the setup code it suggests: it is already in place.
+- [ ] In each project → **Settings → Security & Privacy**: turn on **Prevent Storing of IP
+      Addresses** and leave the data scrubber on.
+- [ ] Render → **Environment**: add `SENTRY_DSN` with the API project's DSN and save. After the
+      redeploy the log says `Error reporting is on`. A malformed DSN stops the new version from
+      starting.
+- [ ] Cloudflare Pages → **Settings → Environment variables** (Production): add `VITE_SENTRY_DSN`
+      with the till project's DSN, then deploy again (it is built into the app). A malformed one
+      leaves monitoring off.
+- [ ] Check the till: open it, and in the DevTools console run
+      `setTimeout(() => { throw new Error('monitoring test') })`. Within a few minutes the till
+      project lists an `Error`, without the text `monitoring test`. An ad blocker can stop it.
+
+The API has no test trigger: its first real server error appears there.
+
 ## Optional: a database role without schema rights
 
 ARCHITECTURE.md §11 asks for the API to connect without the right to change the schema. In Neon's

@@ -659,7 +659,7 @@ The back-office screens (online) create products, generate a size × colour vari
 | API | Render web service from `render.yaml`: **Starter** for a real shop, **Free** for the demo deployment | Singapore | Health check at `/v1/health`. Starter is always on. Free sleeps after 15 idle minutes (§8.4) and has no pre-deploy command, so `prisma migrate deploy` runs in the start command. |
 | Database | Neon Postgres, **Free** plan | AWS Singapore (co-located with the API) | Scale-to-zero after 5 idle minutes. 1 GB storage per project. Branching for restore drills. |
 | Backups | GitHub Actions nightly `pg_dump` → gzip → age-encrypted → Cloudflare R2 | — | 30 daily plus 12 monthly copies, kept by an R2 lifecycle rule |
-| Monitoring | UptimeRobot (health), Sentry (frontend and API errors) | — | Free tiers. Alert when the sync inbox holds rejected or parked events older than 24 h. |
+| Monitoring | UptimeRobot (health), Sentry (till and API errors, where a DSN is set) | — | Free tiers. An alert for rejected or parked events older than 24 h is **designed, not built in the MVP**. |
 
 The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
@@ -669,6 +669,7 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 - **Proxies:** `TRUST_PROXY_HOPS` tells the API how many proxies are in front of it, which decides whose address the rate limits count. It is checked after a deployment.
 - **Production seed:** `db:seed:prod`, run by hand from a developer's machine, adds only what is missing.
 - **Backups** (`.github/workflows/backup.yml`, nightly and on demand): the dump is taken with the server's own major version of `pg_dump`, checked to be whole, compressed and encrypted to an age public key, so GitHub and R2 never hold a readable copy. It goes to R2 under `daily/`, and on the 1st also `monthly/`; lifecycle rules on the bucket expire them. Without the R2 secrets it is kept as a workflow artifact for 30 days. Restoring and the monthly drill: [docs/RESTORE.md](docs/RESTORE.md).
+- **Error monitoring** is off until a DSN is set (`SENTRY_DSN` for the API, `VITE_SENTRY_DSN` built into the till), and sends errors only: no tracing, breadcrumbs, sessions or replay (§11). The API reports requests that fail with a server error, and loads the SDK only when it has a DSN. The till reports crashes caught by its error screen and uncaught errors and rejections; its SDK is part of the single bundle (§7.6), about 32 kB gzipped. Reports are sent after a failure, never as part of a sale, and one made offline is lost. Source maps are not uploaded, so the till's stack traces are minified.
 
 ### 8.2 Sizing
 - **Catalogue**: 4,000 variants ≈ 2 MB in Postgres; first download to a terminal ≈ 1 MB gzipped.
@@ -783,6 +784,7 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 - **Validation**: every sync payload is validated by a Zod schema (shared contract). Prisma uses parameterised queries. The database role used by the API has least privilege (no DDL).
 - **Transport**: HTTPS only. CORS restricted to the POS origin. Helmet headers. Rate limiting through `@nestjs/throttler`.
 - **No cardholder data is stored** (only the EFTPOS reference and optionally the last 4 digits), which keeps the POS out of PCI scope.
+- **Error reports** (§8.1) are rebuilt from an allow-list in `packages/core` before they leave: error type, code locations, a stable error code, environment and SDK version. Messages are left out, because database, parser and browser errors quote the data they failed on; so are requests, addresses, users, breadcrumbs and extras. The SDK's default integrations and data collection are off, and each report asks Sentry not to infer an IP address.
 - **Secrets** live only in Render and GitHub encrypted environment variables. Dependabot plus `pnpm audit` run in CI.
 - **Data on the device**: IndexedDB is not encrypted at rest. This is mitigated by the device lock screen, managed tablets, and keeping minimal personal data locally.
 

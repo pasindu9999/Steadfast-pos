@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 
+import { reportError } from '../monitoring/sentry';
 import { Button } from './Button';
 
 interface ErrorBoundaryProps {
@@ -13,6 +14,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, { failed: boole
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  override componentDidCatch(error: unknown) {
+    reportError(error);
   }
 
   override render() {

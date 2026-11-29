@@ -29,6 +29,7 @@
     "@pos/core": "workspace:*",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@sentry/nestjs": "11.20.0",
     "helmet": "8.3.0",
     "nestjs-pino": "5.3.2",
     "pino": "10.4.0",

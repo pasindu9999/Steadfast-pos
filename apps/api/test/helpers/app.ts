@@ -6,6 +6,7 @@ import { inject } from 'vitest';
 import { AppModule } from '../../src/app.module.js';
 import { APP_OPTIONS, configureApp } from '../../src/app.setup.js';
 import { parseEnv } from '../../src/config/env.js';
+import type { ErrorReporter } from '../../src/monitoring/error-reporter.js';
 
 export const ALLOWED_ORIGIN = 'http://localhost:5173';
 
@@ -13,9 +14,10 @@ export interface TestAppOptions {
   env?: Record<string, string>;
   /** Extra modules, such as test-only routes. */
   imports?: NonNullable<ModuleMetadata['imports']>;
+  reporter?: ErrorReporter;
 }
 
-export async function startApp({ env = {}, imports = [] }: TestAppOptions = {}) {
+export async function startApp({ env = {}, imports = [], reporter }: TestAppOptions = {}) {
   const config = parseEnv({
     NODE_ENV: 'test',
     DATABASE_URL: inject('databaseUrl'),
@@ -26,7 +28,10 @@ export async function startApp({ env = {}, imports = [] }: TestAppOptions = {}) 
   });
   const logs: string[] = [];
   const moduleRef = await Test.createTestingModule({
-    imports: [AppModule.register(config, { write: (line) => void logs.push(line) }), ...imports],
+    imports: [
+      AppModule.register(config, { write: (line) => void logs.push(line) }, reporter),
+      ...imports,
+    ],
   }).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>(APP_OPTIONS);
   configureApp(app, config);

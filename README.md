@@ -178,6 +178,9 @@ The API runs on Render (`render.yaml`), the database on Neon and the till on Clo
 a nightly encrypted backup from GitHub Actions. Steps: [docs/DEPLOY.md](docs/DEPLOY.md). Restoring:
 [docs/RESTORE.md](docs/RESTORE.md).
 
+Error monitoring with Sentry is optional and off until a DSN is set (`SENTRY_DSN`,
+`VITE_SENTRY_DSN`). Reports carry no error messages or personal data.
+
 ## Layout
 
 ```

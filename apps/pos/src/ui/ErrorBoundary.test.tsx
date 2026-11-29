@@ -3,11 +3,15 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { reportError } from '../monitoring/sentry';
 import { ErrorBoundary } from './ErrorBoundary';
+
+vi.mock('../monitoring/sentry', () => ({ reportError: vi.fn() }));
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.mocked(reportError).mockClear();
 });
 
 function Broken(): never {
@@ -23,6 +27,7 @@ describe('ErrorBoundary', () => {
     );
 
     expect(screen.getByText('All well')).toBeTruthy();
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('explains a failure without showing the raw error, and offers a reload', async () => {
@@ -41,5 +46,19 @@ describe('ErrorBoundary', () => {
     expect(alert.textContent).not.toContain('secret detail');
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reload' }));
     expect(onReload).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the failure to error monitoring', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    render(
+      <ErrorBoundary>
+        <Broken />
+      </ErrorBoundary>,
+    );
+
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ message: 'DatabaseClosedError: secret detail' }),
+    );
   });
 });
