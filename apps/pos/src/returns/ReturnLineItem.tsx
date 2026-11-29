@@ -1,6 +1,8 @@
 import { formatAUD } from '@pos/core';
 
 import { Button } from '../ui/Button';
+import { useRegister } from '../ui/context';
+import { VariantName } from '../ui/VariantName';
 import type { ReturnableLine } from './load-returnable';
 import type { ReturnSelection } from './return-quote';
 
@@ -13,7 +15,8 @@ interface ReturnLineItemProps {
 
 /** A sale line: what was sold and paid for and, while some can come back, how many are. */
 export function ReturnLineItem({ line, selection, onChange }: ReturnLineItemProps) {
-  const { name, soldQty, returnedQty, lineTotalCents } = line;
+  const { catalog } = useRegister();
+  const { name, variantId, soldQty, returnedQty, lineTotalCents } = line;
   const remaining = soldQty - returnedQty;
 
   function setQty(qty: number) {
@@ -22,7 +25,9 @@ export function ReturnLineItem({ line, selection, onChange }: ReturnLineItemProp
 
   return (
     <li className="space-y-2 py-2">
-      <p className="font-semibold">{name}</p>
+      <p className="text-lg font-semibold">
+        <VariantName name={name} variant={catalog.byVariantId(variantId)} />
+      </p>
       <p className="flex justify-between gap-4">
         <span>
           Sold {soldQty}

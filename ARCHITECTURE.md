@@ -249,6 +249,8 @@ The first row that applies wins:
 
 Storage that is not persisted is **always** listed in the details sheet, but offline it stays amber: on a browser that refuses persistence the badge is red only for the moment between a sale and its upload.
 
+Each state also has its own icon, so colour is never the only sign. A change of label is read out to screen readers from a live region beside the badge, as `Sync status: …`.
+
 The badge never blocks checkout and never opens anything by itself. Tapping it opens a details sheet: last sync time, pending count, rejected receipts, the reasons for attention, and a "Sync now" button. The sheet is not modal, so scanning carries on behind it.
 
 Counts, the saved stop and the last sync time come from the database through `liveQuery`, so every tab sees them. The connection and "syncing" state are learnt only by the tab holding the lock and are passed to the others over `BroadcastChannel`.
@@ -609,6 +611,8 @@ The back-office screens (online) create products, generate a size × colour vari
 2. Typed text runs a name search over the in-memory index (prefix plus token match, top 8 results, arrow keys + Enter to select). Enter adds the result chosen with the arrow keys; otherwise the exact SKU or barcode; otherwise the first result. With no match, a message offers a misc item (§13).
 3. The cart allows quantity changes (+/−, or typing a number), a line discount and a cart discount. Totals recalculate synchronously using `core`.
 4. Keys: F2 cash (F2 again fills the exact amount), F3 card, F4 cart discount, F8 Returns, Esc closes the open step or clears the search. F2–F4 act only on the sale screen. A held Enter is ignored, so it cannot go on to press the next button.
+5. **Layout.** On a screen at least 640 × 576 px the sale screen fits the window and only the cart scrolls: the scan box, the total and the Cash and Card buttons stay in view, and the line just added or counted again is scrolled into view. In landscape the totals stand beside the cart; in portrait they are docked below it. Smaller or zoomed screens scroll as ordinary pages. Colour names carry a swatch from a fixed list in the app (the catalogue holds names only; an unknown name has none), and sizes run XS to XL by `sizeSort`.
+6. **Screen readers** are told what each scan added and its quantity, removals, discounts, a cleared or resumed sale, notices, a pending approval and an ignored scan. There is no animation.
 
 ### 7.3 Payment
 - **Cash**: quick-tender buttons (Exact, $20, $50, $100) and a keypad. Change due is shown in large type. Completion is disabled while tendered < total. Change above $1,000 is refused as a typing slip, such as a barcode scanned into the amount.
@@ -717,7 +721,7 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### Decision 1: local-first, scanner-first checkout (speed)
 - **No network call exists on the checkout path.** Lookups, totals, the commit and printing are all local. When the Wi-Fi drops, the cashier notices nothing except the badge turning amber. There is no "offline mode" to switch into.
-- The scan field **keeps focus at all times** (it is re-focused after every action, and dialogs return focus to it). HID scanner input is detected by keystroke timing and adds the item instantly from an in-memory map. A beep and a highlight flash confirm each scan. Scanning the same item again increments its quantity.
+- The scan field **keeps focus at all times** (it is re-focused after every action, and dialogs return focus to it). HID scanner input is detected by keystroke timing and adds the item instantly from an in-memory map. A beep and a highlight flash confirm each scan (the first beep after a start sounds just after the item is drawn, as opening the audio device would hold the screen back; [docs/PERFORMANCE.md](docs/PERFORMANCE.md)). Scanning the same item again increments its quantity.
 - **Keyboard and touch shortcuts**: `F2` Cash/Exact, `F3` Card, `F4` Discount, `F8` Returns, `Esc` clear search. Large tap targets (at least 48 px). "Park sale" holds a half-built cart so the next customer can be served.
 - **Typical timing**: scan 2 items (about 2 s) → Cash → $50 → Done (about 3 s) → receipt prints. About 5–6 s in total.
 
@@ -796,7 +800,10 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 | Unit (`core`) | Vitest, property tests | Totals reconcile. Discount allocations sum exactly. GST inclusive and exclusive. 5c rounding. Return refund calculation. |
 | Unit (POS data layer) | Vitest + fake-indexeddb | The checkout transaction is atomic. Counters are gap-free. Projected stock is correct. The outbox is ordered. |
 | Integration (API) | Vitest + Testcontainers Postgres | A duplicate push applies once. A sequence gap returns 409. Concurrent terminals produce −1 and one discrepancy. A parked return is applied when its sale arrives. Over-return is rejected. |
-| End-to-end (app shell) | Playwright + stub API | Install, offline reload, updates that wait between sales, receipts on 80 mm paper. |
+| End-to-end (app shell) | Playwright + stub API | Install, offline reload, updates that wait between sales, receipts on 80 mm paper. The sale screen at 1024×768, 820×1180 and 1280×800 keeps what the cashier needs in view. A checkout by keyboard alone. |
+| Accessibility | Playwright + axe-core | No serious or critical violation on any main screen of the till, Returns or the back office (in the whole-system run). |
+| Speed (on demand) | Playwright, `E2E_PERF=1` | Scan, search and offline cold start with 4,000 variants ([docs/PERFORMANCE.md](docs/PERFORMANCE.md)). |
+| Screenshots (on demand) | Playwright, `E2E_SCREENS=<folder>` | Every main screen at the three sizes, for review by eye. |
 | End-to-end (whole system) | Playwright + built API + Postgres | Go offline (`context.setOffline(true)`) → reload → sell 3 → badge shows 3 unsynced → reconnect → server has exactly 3. Two browser contexts as two terminals → −1 and one discrepancy. An offline return on the other terminal, from the receipt code, parks and then applies. Print view renders. Each test starts from the freshly seeded demo data, in a database of its own (local, named `…e2e…`; anything else is refused). |
 | Smoke (deployed) | Playwright, `E2E_BASE_URL` | Health, CORS, cache headers, deep link, offline reload of the live site. |
 | Manual | Real tablet + scanner + thermal printer | HID scan timing, print layout, PWA install, storage persistence |

@@ -1,5 +1,7 @@
 import { useId, type ComponentProps } from 'react';
 
+import { ERROR_TEXT, INPUT } from './styles';
+
 type TextFieldProps = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
   label: string;
   value: string;
@@ -13,19 +15,19 @@ export function TextField({ label, value, onChange, error, ...props }: TextField
   return (
     <div className="space-y-1">
       <label className="block">
-        <span className="block">{label}</span>
+        <span className="block font-semibold">{label}</span>
         <input
           autoComplete="off"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={error !== null}
           aria-describedby={error === null ? undefined : errorId}
-          className="min-h-12 w-full rounded-md border-2 border-slate-500 px-3 text-xl"
+          className={INPUT}
           {...props}
         />
       </label>
       {error !== null && (
-        <p id={errorId} role="alert" className="font-semibold text-red-800">
+        <p id={errorId} role="alert" className={ERROR_TEXT}>
           {error}
         </p>
       )}

@@ -4,6 +4,8 @@
  *
  * - `shell`: the app alone, with a stub API (install, offline, updates, printing).
  * - `stack`: the app with the real API and Postgres (task P8-5).
+ * - `screens`: screenshots for design review, only when `E2E_SCREENS` names the folder.
+ * - `perf`: timings with 4,000 variants, only when `E2E_PERF` is set (docs/PERFORMANCE.md).
  * - `smoke`: read-only checks of a deployment, run instead of the others when `E2E_BASE_URL` is set.
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -13,6 +15,8 @@ import { API_URL, APP_URL, UPDATE_APP_URL } from './support/urls.js';
 
 const deployedUrl = process.env['E2E_BASE_URL'];
 const chrome = devices['Desktop Chrome'];
+const screens = process.env['E2E_SCREENS'];
+const perf = process.env['E2E_PERF'];
 
 const preview = (url: string, args = '') =>
   `pnpm --filter pos exec vite preview --port ${new URL(url).port} --strictPort ${args}`;
@@ -30,9 +34,15 @@ const local = defineConfig(shared, {
   timeout: 60_000,
   use: { baseURL: APP_URL, trace: 'retain-on-failure' },
   projects: [
-    { name: 'shell', testIgnore: ['stack/**', 'smoke/**'], use: chrome },
+    { name: 'shell', testIgnore: ['stack/**', 'smoke/**', 'screens/**', 'perf/**'], use: chrome },
     // Two tills, each waiting for its own sync.
     { name: 'stack', testMatch: 'stack/**/*.spec.ts', timeout: 180_000, use: chrome },
+    ...(screens
+      ? [{ name: 'screens', testMatch: 'screens/**/*.spec.ts', timeout: 300_000, use: chrome }]
+      : []),
+    ...(perf
+      ? [{ name: 'perf', testMatch: 'perf/**/*.spec.ts', timeout: 600_000, use: chrome }]
+      : []),
   ],
   webServer: [
     { command: preview(APP_URL), url: APP_URL, reuseExistingServer: false },

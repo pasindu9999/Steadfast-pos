@@ -2,14 +2,17 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { Button } from '../../ui/Button';
+import { EMPTY } from '../../ui/styles';
 import { TextField } from '../../ui/TextField';
 import { QueryState } from '../QueryState';
-import { CELL, LINK } from '../styles';
+import { ACTION_LINK, CELL, FIGURE, HEAD, LINK, PAGE_TITLE, TABLE } from '../styles';
 import { useAdminQuery } from '../use-admin-query';
 import { useDebounced } from '../use-debounced';
 import { priceRange } from './price-text';
 
 const COLUMNS = ['Product', 'Brand', 'Category', 'Variants', 'Price', 'In stock'];
+/** The columns from here on hold figures. */
+const FIRST_FIGURE = 3;
 
 export function ProductListPage() {
   const [search, setSearch] = useState('');
@@ -24,8 +27,8 @@ export function ProductListPage() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
-        <h2 className="text-2xl font-bold">Products</h2>
-        <Link to="/admin/products/new" className={`${LINK} ml-auto`}>
+        <h2 className={PAGE_TITLE}>Products</h2>
+        <Link to="/admin/products/new" className={`${ACTION_LINK} ml-auto`}>
           New product
         </Link>
       </div>
@@ -55,15 +58,19 @@ export function ProductListPage() {
       {data === null || error !== null ? (
         <QueryState error={error} onRetry={reload} />
       ) : data.products.length === 0 ? (
-        <p>No products found.</p>
+        <p className={EMPTY}>No products found.</p>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div className={TABLE}>
             <table className="w-full">
               <thead>
                 <tr>
-                  {COLUMNS.map((name) => (
-                    <th key={name} scope="col" className={CELL}>
+                  {COLUMNS.map((name, index) => (
+                    <th
+                      key={name}
+                      scope="col"
+                      className={`${HEAD} ${index >= FIRST_FIGURE ? FIGURE : ''}`}
+                    >
                       {name}
                     </th>
                   ))}
@@ -79,11 +86,11 @@ export function ProductListPage() {
                     </td>
                     <td className={CELL}>{product.brand}</td>
                     <td className={CELL}>{product.categoryName}</td>
-                    <td className={CELL}>{product.variantCount}</td>
-                    <td className={CELL}>
+                    <td className={`${CELL} ${FIGURE}`}>{product.variantCount}</td>
+                    <td className={`${CELL} ${FIGURE}`}>
                       {priceRange(product.minPriceCents, product.maxPriceCents)}
                     </td>
-                    <td className={CELL}>{product.onHand}</td>
+                    <td className={`${CELL} ${FIGURE}`}>{product.onHand}</td>
                   </tr>
                 ))}
               </tbody>

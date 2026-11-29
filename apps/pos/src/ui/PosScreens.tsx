@@ -24,7 +24,9 @@ export function PosScreens({ services }: { services: Services }) {
   const staff = useStore(stores.session, (session) => session.staff);
   const data = useMemo(() => (catalog && info ? { catalog, ...info } : null), [catalog, info]);
 
-  if (data === null) return <p className="p-6">Loading catalogue…</p>;
+  if (data === null) {
+    return <p className="grid min-h-dvh place-items-center p-6 text-xl">Loading catalogue…</p>;
+  }
 
   return (
     <ServicesContext value={services}>

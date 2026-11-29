@@ -77,7 +77,9 @@ describe('SyncBadge', () => {
 
     await shows('Online · All synced');
 
-    expect(badge().querySelector('[aria-live="polite"]')?.textContent).toBe('Online · All synced');
+    expect(screen.getByTestId('sync-announcement').textContent).toBe(
+      'Sync status: Online · All synced',
+    );
   });
 
   it('needs attention for a saved halt', async () => {

@@ -24,11 +24,14 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, { failed: boole
     if (!this.state.failed) return this.props.children;
     const { onReload = () => window.location.reload() } = this.props;
     return (
-      <main role="alert" className="mx-auto max-w-lg space-y-4 p-6">
+      <main
+        role="alert"
+        className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-4 p-6"
+      >
         <h1 className="text-2xl font-bold">Something went wrong</h1>
         <p>Reload the till. Completed sales are saved on this device.</p>
         <p>If this keeps happening, check that the device has free storage and tell the manager.</p>
-        <Button variant="primary" onClick={onReload}>
+        <Button variant="primary" className="min-h-14" onClick={onReload}>
           Reload
         </Button>
       </main>

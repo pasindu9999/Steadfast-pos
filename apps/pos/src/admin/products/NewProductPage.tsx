@@ -2,10 +2,12 @@ import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { Button } from '../../ui/Button';
+import { PANEL } from '../../ui/styles';
 import { TextField } from '../../ui/TextField';
 import { adminMessage } from '../admin-message';
 import { useAdminCall } from '../context';
 import { Message } from '../Message';
+import { PAGE_TITLE } from '../styles';
 import {
   EMPTY_FORM,
   formRows,
@@ -49,9 +51,11 @@ export function NewProductPage() {
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="space-y-4">
-      <h2 className="text-2xl font-bold">New product</h2>
-      <ProductFields values={form} onChange={change} />
-      <div className="grid gap-3 sm:grid-cols-2">
+      <h2 className={PAGE_TITLE}>New product</h2>
+      <div className={`${PANEL} space-y-3 p-4`}>
+        <ProductFields values={form} onChange={change} />
+      </div>
+      <div className={`${PANEL} grid gap-3 p-4 sm:grid-cols-2`}>
         <TextField
           label="Colours, separated by commas"
           value={form.colours}

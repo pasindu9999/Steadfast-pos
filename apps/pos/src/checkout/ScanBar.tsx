@@ -3,6 +3,7 @@ import { useMemo, type KeyboardEvent } from 'react';
 import { isReceiptEntry } from '../returns/parse-lookup';
 import { useOpenReturns } from '../returns/use-open-returns';
 import { useRegister, useRegisterState, useServices } from '../ui/context';
+import { SCAN_INPUT } from '../ui/styles';
 import { optionId } from './option-id';
 import { addEntry, reportNotFound } from './register-actions';
 import { resolveEntry } from './resolve-entry';
@@ -57,7 +58,7 @@ export function ScanBar() {
   }
 
   return (
-    <div>
+    <div className="relative">
       <input
         ref={(element) => scanFocus.set(element)}
         autoFocus
@@ -72,7 +73,7 @@ export function ScanBar() {
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         onKeyDown={onKeyDown}
-        className="min-h-14 w-full rounded-md border-2 border-slate-700 px-4 text-xl"
+        className={SCAN_INPUT}
       />
       {open && (
         <SearchResults

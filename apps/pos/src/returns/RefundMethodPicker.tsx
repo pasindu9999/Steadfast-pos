@@ -25,7 +25,7 @@ export function RefundMethodPicker({ value, tender, onChange }: RefundMethodPick
         {METHODS.map((method) => (
           <label
             key={method.value}
-            className="flex min-h-12 min-w-28 items-center gap-2 rounded-md border-2 border-slate-500 px-4 text-xl"
+            className="flex min-h-12 min-w-28 flex-1 cursor-pointer items-center gap-2 rounded-md border-2 border-slate-500 bg-white px-4 text-xl font-semibold has-checked:border-blue-800 has-checked:bg-blue-100"
           >
             <input
               type="radio"

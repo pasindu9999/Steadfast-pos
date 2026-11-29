@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useShortcut } from '../checkout/use-shortcut';
 import { Button } from '../ui/Button';
 import { useServices } from '../ui/context';
+import { ERROR_TEXT } from '../ui/styles';
 import type { SaleRef } from './load-returnable';
 import { findSale } from './lookup';
 import { lookupMessage } from './lookup-message';
@@ -58,14 +59,15 @@ export function ReturnsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    // A found sale takes two columns in landscape.
+    <div className={`mx-auto max-w-3xl space-y-4 ${selected ? 'wide:max-w-6xl' : ''}`}>
       <div className="flex items-center gap-4">
         <h2 className="mr-auto text-2xl font-bold">Returns</h2>
         <Button onClick={() => void navigate('/')}>Back to sale</Button>
       </div>
       <LookupField onEntry={find} />
       {message !== null && (
-        <p role="alert" className="font-semibold text-red-800">
+        <p role="alert" className={ERROR_TEXT}>
           {message}
         </p>
       )}

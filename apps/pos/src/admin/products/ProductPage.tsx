@@ -2,12 +2,13 @@ import type { AdminProductResponse } from '@pos/core';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 
+import { CHIP_AMBER, PANEL } from '../../ui/styles';
 import type { AdminApi } from '../admin-api';
 import { adminMessage } from '../admin-message';
 import { useAdminCall } from '../context';
 import { Message, type Notice } from '../Message';
 import { QueryState } from '../QueryState';
-import { CELL, LINK } from '../styles';
+import { ACTION_LINK, FIGURE, HEAD, PAGE_TITLE, TABLE } from '../styles';
 import { useAdminQuery } from '../use-admin-query';
 import { ProductDetailsForm } from './ProductDetailsForm';
 import { VariantEditor } from './VariantEditor';
@@ -52,32 +53,41 @@ export function ProductPage() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
-        <h2 className="text-2xl font-bold">{product.name}</h2>
-        {!product.isActive && (
-          <span className="rounded-md bg-slate-200 px-2 py-1 font-semibold">Archived</span>
-        )}
-        <Link to={`/admin/products/${product.id}/receive`} className={`${LINK} ml-auto`}>
+        <h2 className={PAGE_TITLE}>{product.name}</h2>
+        {!product.isActive && <span className={CHIP_AMBER}>Archived</span>}
+        <Link to={`/admin/products/${product.id}/receive`} className={`${ACTION_LINK} ml-auto`}>
           Receive stock
         </Link>
       </div>
       <Message notice={notice} />
-      <ProductDetailsForm
-        // A saved product starts the form again from what the server stored.
-        key={JSON.stringify([product.name, product.brand, product.categoryId, product.description])}
-        product={product}
-        busy={busy}
-        onProblem={problem}
-        onSave={(changes) =>
-          void save(changes && ((api) => api.updateProduct(product.id, changes)))
-        }
-      />
+      <div className={`${PANEL} p-4`}>
+        <ProductDetailsForm
+          // A saved product starts the form again from what the server stored.
+          key={JSON.stringify([
+            product.name,
+            product.brand,
+            product.categoryId,
+            product.description,
+          ])}
+          product={product}
+          busy={busy}
+          onProblem={problem}
+          onSave={(changes) =>
+            void save(changes && ((api) => api.updateProduct(product.id, changes)))
+          }
+        />
+      </div>
       <h3 className="text-xl font-bold">Variants</h3>
-      <div className="overflow-x-auto">
+      <div className={TABLE}>
         <table className="w-full">
           <thead>
             <tr>
               {COLUMNS.map((name) => (
-                <th key={name} scope="col" className={CELL}>
+                <th
+                  key={name}
+                  scope="col"
+                  className={`${HEAD} ${name === 'In stock' ? FIGURE : ''}`}
+                >
                   {name}
                 </th>
               ))}

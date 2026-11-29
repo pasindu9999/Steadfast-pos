@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 
 import { Button } from '../ui/Button';
 import { useRegister, useServices } from '../ui/context';
+import { ERROR_TEXT, INPUT, LOADING } from '../ui/styles';
 import { PIN_ERROR_MESSAGE, PIN_FORMAT_MESSAGE, pinMessage } from './pin-message';
 import { listLoginStaff, type LoginStaff, verifyStaffPin } from './staff-pin';
 
@@ -56,7 +57,7 @@ export function StaffPinForm({ minRole, submitLabel, onVerified }: StaffPinFormP
     input.current?.focus();
   }
 
-  if (people === undefined) return <p>Loading staff…</p>;
+  if (people === undefined) return <p className={LOADING}>Loading staff…</p>;
   if (people.length === 0) {
     return <p role="alert">No staff on this terminal can do this. Download the catalogue again.</p>;
   }
@@ -66,7 +67,11 @@ export function StaffPinForm({ minRole, submitLabel, onVerified }: StaffPinFormP
       <ul className="space-y-2" aria-label="Staff">
         {people.map((person, index) => (
           <li key={person.id}>
-            <Button className="w-full" autoFocus={index === 0} onClick={() => choose(person)}>
+            <Button
+              className="min-h-16 w-full text-lg"
+              autoFocus={index === 0}
+              onClick={() => choose(person)}
+            >
               {person.name} <span className="font-normal">({person.role})</span>
             </Button>
           </li>
@@ -77,9 +82,9 @@ export function StaffPinForm({ minRole, submitLabel, onVerified }: StaffPinFormP
 
   return (
     <form onSubmit={(event) => void submit(event, selected)} className="space-y-3">
-      <p className="font-semibold">{selected.name}</p>
+      <p className="text-lg font-bold">{selected.name}</p>
       <label className="block">
-        <span className="block">PIN</span>
+        <span className="block font-semibold">PIN</span>
         <input
           ref={input}
           autoFocus
@@ -89,16 +94,16 @@ export function StaffPinForm({ minRole, submitLabel, onVerified }: StaffPinFormP
           maxLength={8}
           value={pin}
           onChange={(event) => setPin(event.target.value)}
-          className="min-h-12 w-full rounded-md border-2 border-slate-500 px-3 text-xl"
+          className={INPUT}
         />
       </label>
       {message !== null && (
-        <p role="alert" className="font-semibold text-red-800">
+        <p role="alert" className={ERROR_TEXT}>
           {message}
         </p>
       )}
       <div className="flex gap-2">
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="primary" className="flex-1">
           {submitLabel}
         </Button>
         <Button onClick={() => choose(null)}>Someone else</Button>

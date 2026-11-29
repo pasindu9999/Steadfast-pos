@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createBeep } from './beep';
 
@@ -25,12 +25,40 @@ function fakeAudio() {
 }
 
 describe('createBeep', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('opens the audio device only once the screen has had time to show the item', () => {
+    const { Context, started } = fakeAudio();
+    const opened = vi.fn();
+    const Watched = class extends (Context as unknown as new () => object) {
+      constructor() {
+        super();
+        opened();
+      }
+    };
+    const beep = createBeep(Watched as unknown as typeof AudioContext);
+
+    beep('ok');
+
+    expect(opened).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(opened).toHaveBeenCalledOnce();
+    expect(started).toHaveLength(1);
+
+    // Once it is open, a tone plays at once.
+    beep('ok');
+    expect(started).toHaveLength(2);
+    expect(opened).toHaveBeenCalledOnce();
+  });
+
   it('plays a higher, shorter tone for success than for an error', () => {
     const { Context, started } = fakeAudio();
     const beep = createBeep(Context);
 
     beep('ok');
     beep('error');
+    vi.runAllTimers();
 
     expect(started).toHaveLength(2);
     expect(started[0]!.frequency).toBeGreaterThan(started[1]!.frequency);
@@ -48,6 +76,9 @@ describe('createBeep', () => {
       }
     }
 
-    expect(() => createBeep(Broken as unknown as typeof AudioContext)('ok')).not.toThrow();
+    expect(() => {
+      createBeep(Broken as unknown as typeof AudioContext)('ok');
+      vi.runAllTimers();
+    }).not.toThrow();
   });
 });

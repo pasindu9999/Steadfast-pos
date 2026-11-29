@@ -8,7 +8,7 @@ export function StockChip({ variantId }: { variantId: string }) {
   if (available === undefined || available > 0) return null;
 
   return (
-    <p className="inline-block rounded-full border-2 border-amber-700 bg-amber-200 px-3 py-1 text-sm font-semibold text-amber-950">
+    <p className="rounded-full border-2 border-amber-700 bg-amber-200 px-3 text-sm font-semibold text-amber-950">
       System shows 0 — sale allowed
     </p>
   );

@@ -13,17 +13,21 @@ export function AppHeader() {
   const openReturns = useOpenReturns();
 
   return (
-    <header className="flex flex-wrap items-center gap-4 border-b-2 border-slate-300 px-4 py-2">
-      <h1 className="text-lg font-bold">{store.name}</h1>
-      <span>Terminal {terminalCode}</span>
-      <div className="ml-auto flex items-center gap-4">
+    // One row from 820 px: the names are stacked to leave the sync badge its room.
+    <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-slate-300 bg-white px-3 py-2">
+      <div className="leading-tight">
+        <h1 className="text-lg font-bold">{store.name}</h1>
+        <p className="text-sm text-slate-600">Terminal {terminalCode}</p>
+      </div>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
         <SyncBadge />
         <Button aria-keyshortcuts="F8" onClick={() => openReturns()}>
           Returns <KeyHint name="F8" />
         </Button>
-        <span>
-          {staff?.name} ({staff?.role})
-        </span>
+        <p className="text-right text-sm leading-tight">
+          <span className="block font-semibold">{staff?.name} </span>
+          <span className="block text-slate-600">({staff?.role})</span>
+        </p>
         <Button
           onClick={signOut}
           disabled={selling}

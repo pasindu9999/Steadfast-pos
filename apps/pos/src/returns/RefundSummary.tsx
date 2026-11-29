@@ -12,7 +12,7 @@ export function RefundSummary({ quote }: { quote: ReturnQuote }) {
       {roundingCents !== 0 && (
         <TotalRow label="Cash rounding" id="refund-rounding" value={formatAUD(roundingCents)} />
       )}
-      <TotalRow label="To hand back" id="refund-due" value={formatAUD(refundAmountCents)} large />
+      <TotalRow label="To hand back" id="refund-due" value={formatAUD(refundAmountCents)} hero />
     </div>
   );
 }

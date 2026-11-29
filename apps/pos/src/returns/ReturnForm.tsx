@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 
 import { Button } from '../ui/Button';
 import { useRegister } from '../ui/context';
+import { ERROR_TEXT } from '../ui/styles';
 import type { ReturnableSale } from './load-returnable';
 import { ReasonField } from './ReasonField';
 import { RefundMethodPicker } from './RefundMethodPicker';
@@ -42,36 +43,45 @@ export function ReturnForm({ sale }: { sale: ReturnableSale }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
-      <ul className="divide-y divide-slate-300 border-y-2 border-slate-300">
-        {sale.lines.map((line, index) => (
-          <ReturnLineItem
-            key={line.lineNo}
-            line={line}
-            selection={selections[index]}
-            onChange={(selection) =>
-              setChosen((current) => new Map(current).set(selection.lineNo, selection))
-            }
-          />
-        ))}
-      </ul>
-      <ReasonField value={reason} onChange={setReason} />
-      <RefundMethodPicker value={method} tender={sale.tender} onChange={setPicked} />
-      <RefundSummary quote={quote} />
-      {missing.length > 0 && <p>Still needed: {missing.join(', ')}.</p>}
-      {error !== null && (
-        <p role="alert" className="font-semibold text-red-800">
-          {error}
-        </p>
-      )}
-      <Button
-        type="submit"
-        variant="primary"
-        className="min-h-16 w-full text-xl"
-        disabled={missing.length > 0 || saving}
-      >
-        Complete return
-      </Button>
+    // In landscape the refund stays beside the lines, and in view as they scroll. The tab order is
+    // lines, reason, then refund.
+    <form
+      onSubmit={submit}
+      className="grid gap-4 wide:grid-cols-[minmax(0,1fr)_22rem] wide:items-start"
+    >
+      <div className="space-y-3">
+        <ul className="divide-y divide-slate-300 border-y-2 border-slate-300">
+          {sale.lines.map((line, index) => (
+            <ReturnLineItem
+              key={line.lineNo}
+              line={line}
+              selection={selections[index]}
+              onChange={(selection) =>
+                setChosen((current) => new Map(current).set(selection.lineNo, selection))
+              }
+            />
+          ))}
+        </ul>
+        <ReasonField value={reason} onChange={setReason} />
+      </div>
+      <div className="space-y-3 rounded-lg border border-slate-300 bg-slate-100 p-3 wide:sticky wide:top-3">
+        <RefundMethodPicker value={method} tender={sale.tender} onChange={setPicked} />
+        <RefundSummary quote={quote} />
+        {missing.length > 0 && <p>Still needed: {missing.join(', ')}.</p>}
+        {error !== null && (
+          <p role="alert" className={ERROR_TEXT}>
+            {error}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          className="min-h-16 w-full text-xl"
+          disabled={missing.length > 0 || saving}
+        >
+          Complete return
+        </Button>
+      </div>
     </form>
   );
 }

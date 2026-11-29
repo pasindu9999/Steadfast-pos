@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import { useCart, useRegisterState } from '../ui/context';
 import { Dialog } from '../ui/Dialog';
+import { ERROR_TEXT, INPUT } from '../ui/styles';
 import { findLine } from './cart';
 import { parseQuantity } from './quantity-input';
 import { changeQty } from './register-actions';
@@ -27,7 +28,7 @@ export function QuantityDialog({ lineKey }: { lineKey: string }) {
       <p>{line?.name}</p>
       <form onSubmit={submit} className="space-y-3">
         <label className="block">
-          <span className="block">Quantity</span>
+          <span className="block font-semibold">Quantity</span>
           <input
             autoFocus
             // Typing replaces the current quantity.
@@ -37,11 +38,11 @@ export function QuantityDialog({ lineKey }: { lineKey: string }) {
             value={text}
             onChange={(event) => setText(event.target.value)}
             aria-invalid={error !== null}
-            className="min-h-12 w-full rounded-md border-2 border-slate-500 px-3 text-xl"
+            className={INPUT}
           />
         </label>
         {error !== null && (
-          <p role="alert" className="font-semibold text-red-800">
+          <p role="alert" className={ERROR_TEXT}>
             {error}
           </p>
         )}

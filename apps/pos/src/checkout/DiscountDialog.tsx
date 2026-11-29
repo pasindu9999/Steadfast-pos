@@ -3,14 +3,15 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../ui/Button';
 import { useCart, useRegisterState } from '../ui/context';
 import { Dialog } from '../ui/Dialog';
+import { ERROR_TEXT, INPUT } from '../ui/styles';
 import { findLine } from './cart';
 import { discountAmount } from './describe-discount';
 import { type DiscountKind, parseDiscount } from './discount-input';
 import { DiscountKindPicker } from './DiscountKindPicker';
 import { applyDiscount } from './register-actions';
 import type { DiscountTarget } from './register-store';
-import { useActionDeps } from './use-register-actions';
 import { useCartTotals } from './use-cart-totals';
+import { useActionDeps } from './use-register-actions';
 
 export function DiscountDialog({ target }: { target: DiscountTarget }) {
   const deps = useActionDeps();
@@ -43,7 +44,9 @@ export function DiscountDialog({ target }: { target: DiscountTarget }) {
       <form onSubmit={submit} className="space-y-3">
         <DiscountKindPicker kind={kind} onChange={setKind} />
         <label className="block">
-          <span className="block">{kind === 'percent' ? 'Percent off' : 'Dollars off'}</span>
+          <span className="block font-semibold">
+            {kind === 'percent' ? 'Percent off' : 'Dollars off'}
+          </span>
           <input
             autoFocus
             inputMode="decimal"
@@ -51,11 +54,11 @@ export function DiscountDialog({ target }: { target: DiscountTarget }) {
             value={text}
             onChange={(event) => setText(event.target.value)}
             aria-invalid={error !== null}
-            className="min-h-12 w-full rounded-md border-2 border-slate-500 px-3 text-xl"
+            className={INPUT}
           />
         </label>
         {error !== null && (
-          <p role="alert" className="font-semibold text-red-800">
+          <p role="alert" className={ERROR_TEXT}>
             {error}
           </p>
         )}

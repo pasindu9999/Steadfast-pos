@@ -12,6 +12,8 @@ import { Link } from 'react-router';
 import { variantDisplayName } from '../../catalog/display-name';
 import { Button } from '../../ui/Button';
 import { formatStoreDateTime } from '../../ui/format-time';
+import { PANEL } from '../../ui/styles';
+import { VariantName } from '../../ui/VariantName';
 import { parseQty } from '../products/quantity';
 import { INPUT, LINK } from '../styles';
 
@@ -61,15 +63,15 @@ export function DiscrepancyItem({ item, timeZone, busy, onSave, onProblem }: Dis
   }
 
   return (
-    <article
-      aria-labelledby={headingId}
-      className="space-y-2 rounded-md border-2 border-slate-300 p-3"
-    >
+    <article aria-labelledby={headingId} className={`${PANEL} space-y-2 p-4`}>
       <h3 id={headingId} className="text-xl font-bold">
-        {name}
+        <VariantName name={name} variant={item} />
       </h3>
       <p>
-        SKU {item.sku}. <strong>System shows {item.onHand}.</strong>
+        SKU {item.sku}.{' '}
+        <strong className={item.onHand < 0 ? 'text-red-800' : undefined}>
+          System shows {item.onHand}.
+        </strong>
       </p>
       <p>
         Went below zero on {formatStoreDateTime(item.detectedAt, timeZone)}

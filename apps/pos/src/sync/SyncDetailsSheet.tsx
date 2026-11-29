@@ -38,7 +38,7 @@ export function SyncDetailsSheet({ id, data, onClose }: SyncDetailsSheetProps) {
       id={id}
       role="dialog"
       aria-labelledby={titleId}
-      className="absolute top-full right-0 z-[5] mt-2 w-80 max-w-[calc(100vw-2rem)] space-y-3 rounded-md border-2 border-slate-500 bg-white p-4 text-slate-900 shadow-lg"
+      className="absolute top-full right-0 z-[5] mt-2 w-96 max-w-[calc(100vw-2rem)] space-y-3 rounded-lg border-2 border-slate-500 bg-white p-4 text-slate-900 shadow-xl"
     >
       <h2 id={titleId} className="text-lg font-bold">
         Sync details

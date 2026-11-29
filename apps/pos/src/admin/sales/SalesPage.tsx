@@ -2,8 +2,9 @@ import { useState } from 'react';
 
 import { Button } from '../../ui/Button';
 import { formatCalendarDate } from '../../ui/format-time';
+import { EMPTY } from '../../ui/styles';
 import { QueryState } from '../QueryState';
-import { INPUT } from '../styles';
+import { INPUT, PAGE_TITLE } from '../styles';
 import { useAdminQuery } from '../use-admin-query';
 import { ReturnsTable } from './ReturnsTable';
 import { SalesTable } from './SalesTable';
@@ -17,8 +18,8 @@ export function SalesPage() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-end gap-4">
-        <h2 className="text-2xl font-bold">Sales</h2>
-        <label className="ml-auto block">
+        <h2 className={`${PAGE_TITLE} flex min-h-12 items-center`}>Sales</h2>
+        <label className="ml-auto block font-semibold">
           Day
           <input
             type="date"
@@ -40,7 +41,7 @@ export function SalesPage() {
           </p>
           <SalesTotals totals={data.totals} />
           {data.sales.length === 0 ? (
-            <p>No sales on this day.</p>
+            <p className={EMPTY}>No sales on this day.</p>
           ) : (
             <SalesTable sales={data.sales} timeZone={data.timezone} />
           )}

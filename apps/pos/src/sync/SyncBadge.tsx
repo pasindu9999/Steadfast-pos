@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 
 import { useServices } from '../ui/context';
 import type { BadgeTone } from './badge-state';
+import { BadgeIcon } from './BadgeIcon';
 import { SyncDetailsSheet } from './SyncDetailsSheet';
 import { useSyncBadge } from './use-sync-badge';
 
@@ -9,7 +10,7 @@ import { useSyncBadge } from './use-sync-badge';
 const TONES: Record<BadgeTone, string> = {
   green: 'border-green-800 bg-green-100 text-green-900',
   blue: 'border-blue-800 bg-blue-100 text-blue-900',
-  amber: 'border-amber-800 bg-amber-200 text-amber-950',
+  amber: 'border-amber-800 bg-amber-300 text-amber-950',
   red: 'border-red-800 bg-red-700 text-white',
   grey: 'border-slate-600 bg-slate-100 text-slate-900',
 };
@@ -41,10 +42,15 @@ export function SyncBadge() {
         aria-expanded={open}
         aria-controls={open ? sheetId : undefined}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`min-h-12 min-w-12 rounded-full border-2 px-4 font-semibold ${TONES[data.badge.tone]}`}
+        className={`flex min-h-12 min-w-12 items-center gap-2 rounded-full border-2 pr-4 pl-3 font-bold ${TONES[data.badge.tone]}`}
       >
-        <span aria-live="polite">{data.badge.label}</span>
+        <BadgeIcon tone={data.badge.tone} />
+        {data.badge.label}
       </button>
+      {/* Beside the button: screen readers drop live regions inside one. */}
+      <p aria-live="polite" data-testid="sync-announcement" className="sr-only">
+        Sync status: {data.badge.label}
+      </p>
       {open && <SyncDetailsSheet id={sheetId} data={data} onClose={close} />}
     </div>
   );

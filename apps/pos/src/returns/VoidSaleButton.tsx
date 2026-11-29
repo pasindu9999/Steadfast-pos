@@ -14,7 +14,7 @@ export function VoidSaleButton({ saleId }: { saleId: string }) {
   if (!state) return null;
   const { refusal } = state;
   return (
-    <div className="space-y-1">
+    <div className="max-w-xs space-y-1">
       <Button
         variant="danger"
         disabled={refusal !== null}
@@ -22,7 +22,7 @@ export function VoidSaleButton({ saleId }: { saleId: string }) {
       >
         Void sale
       </Button>
-      {refusal !== null && <p>{VOID_REFUSALS[refusal]}</p>}
+      {refusal !== null && <p className="text-sm text-slate-600">{VOID_REFUSALS[refusal]}</p>}
     </div>
   );
 }

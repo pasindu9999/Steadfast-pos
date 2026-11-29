@@ -15,7 +15,7 @@ export function SaleReturns({ saleId }: { saleId: string }) {
 
   if (!returns?.length) return null;
   return (
-    <ul aria-label="Returns of this sale" className="space-y-2">
+    <ul aria-label="Returns of this sale" className="flex flex-wrap gap-2">
       {returns.map(({ id, returnNo }) => (
         <li key={id}>
           <Button onClick={() => reprint('return', id)}>Reprint return receipt {returnNo}</Button>

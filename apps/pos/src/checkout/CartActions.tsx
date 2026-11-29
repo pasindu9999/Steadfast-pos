@@ -15,12 +15,19 @@ export function CartActions() {
   const openDialog = useRegisterState((register) => register.openDialog);
 
   return (
-    <div className="space-y-2 pt-3">
-      <Button className="w-full" disabled={!undoable} onClick={() => replace(undoLastScan(cart))}>
+    // One row of five in the portrait dock; three short rows beside the cart in landscape.
+    <div className="grid shrink-0 grid-cols-5 items-start gap-2 text-sm wide:grid-cols-6">
+      <Button
+        tight
+        className="wide:col-span-3"
+        disabled={!undoable}
+        onClick={() => replace(undoLastScan(cart))}
+      >
         Undo last scan
       </Button>
-      <div>
+      <div className="wide:col-span-3">
         <Button
+          tight
           className="w-full"
           disabled={empty}
           aria-keyshortcuts="F4"
@@ -29,12 +36,13 @@ export function CartActions() {
           Cart discount <KeyHint name="F4" />
         </Button>
         {cartDiscount && (
-          <p className="text-sm">{discountAmount(cartDiscount)} off the whole sale</p>
+          <p className="text-center">{discountAmount(cartDiscount)} off the whole sale</p>
         )}
       </div>
       <Button
-        variant="danger"
-        className="w-full"
+        variant="quietDanger"
+        tight
+        className="wide:col-span-2"
         disabled={empty}
         onClick={() => openDialog({ type: 'clear_sale' })}
       >

@@ -79,6 +79,16 @@ describe('CatalogIndex contents', () => {
   });
 });
 
+describe('byVariantId', () => {
+  it('finds a sellable variant, for showing a line that carries only its id', () => {
+    expect(index.byVariantId('lin-3')).toMatchObject({ sku: 'LIN-BLK-M', color: 'Black' });
+  });
+
+  it.each(['retired', 'in-retired-product', 'nobody'])('has nothing for %s', (variantId) => {
+    expect(index.byVariantId(variantId)).toBeUndefined();
+  });
+});
+
 describe('lookup', () => {
   it.each([
     ['barcode', '2000000000003'],

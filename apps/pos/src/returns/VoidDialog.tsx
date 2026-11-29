@@ -4,11 +4,12 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { loadReceipt } from '../print/load-receipt';
-import { StaffPinForm } from '../staff/StaffPinForm';
 import type { LoginStaff } from '../staff/staff-pin';
+import { StaffPinForm } from '../staff/StaffPinForm';
 import { Button } from '../ui/Button';
 import { useRegisterState, useServices } from '../ui/context';
 import { Dialog } from '../ui/Dialog';
+import { ERROR_TEXT } from '../ui/styles';
 import { TextField } from '../ui/TextField';
 import { REASON_MAX_LENGTH } from './build-return';
 import { commitVoid } from './commit-void';
@@ -70,7 +71,7 @@ export function VoidDialog({ saleId }: { saleId: string }) {
         onVerified={(approval) => void approved(approval)}
       />
       {error !== null && (
-        <p role="alert" className="font-semibold text-red-800">
+        <p role="alert" className={ERROR_TEXT}>
           {error}
         </p>
       )}

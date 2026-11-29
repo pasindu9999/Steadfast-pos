@@ -1,7 +1,7 @@
 import { type AdminDailySalesResponse, formatAUD } from '@pos/core';
 
 import { formatStoreTime } from '../../ui/format-time';
-import { CELL } from '../styles';
+import { CAPTION, CELL, FIGURE, HEAD, TABLE } from '../styles';
 import { methodNames } from './method-names';
 
 const COLUMNS = ['Time', 'Return', 'Original receipt', 'Till', 'Refunded by', 'Amount'];
@@ -14,13 +14,13 @@ export function ReturnsTable({
   timeZone: string;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className={TABLE}>
       <table className="w-full">
-        <caption className="text-left text-lg font-bold">Returns on this day</caption>
+        <caption className={CAPTION}>Returns on this day</caption>
         <thead>
           <tr>
             {COLUMNS.map((name) => (
-              <th key={name} scope="col" className={CELL}>
+              <th key={name} scope="col" className={`${HEAD} ${name === 'Amount' ? FIGURE : ''}`}>
                 {name}
               </th>
             ))}
@@ -34,7 +34,7 @@ export function ReturnsTable({
               <td className={CELL}>{row.receiptNo}</td>
               <td className={CELL}>{row.terminalCode}</td>
               <td className={CELL}>{methodNames(row.methods)}</td>
-              <td className={CELL}>{formatAUD(row.refundCents)}</td>
+              <td className={`${CELL} ${FIGURE}`}>{formatAUD(row.refundCents)}</td>
             </tr>
           ))}
         </tbody>
