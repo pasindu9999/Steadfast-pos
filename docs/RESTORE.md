@@ -98,7 +98,7 @@ Do steps 1 to 5 on the first working day of each month with the newest backup, a
 
 | Date | Backup file | Counts match | Ledger query empty | By |
 |---|---|---|---|---|
-| | | | | |
+| 2026-11-29 | `daily/pos-2026-11-29T080338Z.sql.gz.age` | Seed data as expected; not compared with live | Yes | Owner |
 
 Also check that the Backup workflow has run every night. GitHub switches off scheduled workflows in a
 repository with no activity for 60 days.

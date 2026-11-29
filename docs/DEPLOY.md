@@ -133,8 +133,10 @@ A Free service that has been idle takes about a minute to answer its first reque
 - [ ] Cloudflare → **R2** → create a bucket, for example `pos-backups` (keep it private).
 - [ ] Bucket → **Settings → Object lifecycle rules**: delete objects with prefix `daily/` after
       **30** days, and with prefix `monthly/` after **365** days.
-- [ ] R2 → **Manage API tokens** → create a token with **Object Read & Write**, limited to that
-      bucket. Note the access key id, the secret access key and your account id.
+- [ ] **R2 object storage → Overview** → under **Account Details**, **Manage** next to
+      **API Tokens** → **Create Account API token**: permission **Object Read & Write**, limited to
+      that bucket. Note the access key id and the secret access key (shown once), and your account
+      id.
 - [ ] GitHub → repository **Settings → Secrets and variables → Actions → New repository secret**:
 
   | Secret | Value |
@@ -146,7 +148,8 @@ A Free service that has been idle takes about a minute to answer its first reque
   | `R2_SECRET_ACCESS_KEY` | from the token |
   | `R2_BUCKET` | the bucket name |
 
-  Without all four `R2_*` secrets, backups are kept as workflow artifacts for 30 days instead.
+  Without all four `R2_*` secrets, backups are kept as workflow artifacts for 30 days instead. In a
+  public repository any signed-in GitHub user can download those; they stay encrypted.
 - [ ] **Actions → Backup → Run workflow** on `main`. Check that the file is in the bucket's `daily/`
       folder (or attached to the run).
 - [ ] Do the restore drill in [RESTORE.md](RESTORE.md) once, with that file.
