@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { isMonitoringDsn } from '@pos/core';
 import { z } from 'zod';
 
 const DEVELOPMENT_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'];
@@ -43,6 +44,8 @@ const envSchema = z
       .transform((value) => value === 'true'),
     /** Signs back-office tokens (ARCH §11). */
     ADMIN_JWT_SECRET: z.string().min(32).optional(),
+    /** Sends unexpected errors to Sentry; off while unset (ARCH §8.1). */
+    SENTRY_DSN: z.string().refine(isMonitoringDsn, 'not a Sentry DSN').optional(),
   })
   .transform((env, context) => {
     if (env.NODE_ENV === 'production') {

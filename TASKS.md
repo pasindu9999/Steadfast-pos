@@ -18,7 +18,7 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
   - AC: `pnpm lint` and `pnpm typecheck` pass on the empty scaffold.
 - [x] **P0-3** 🟥 Vitest set up in `core`, `pos` and `api`; `docker-compose.yml` with Postgres 17 for local dev.
   - AC: a sample test passes in each workspace; `docker compose up -d db` gives a reachable database.
-- [ ] **P0-4** 🟥 GitHub Actions `ci.yml`: install (pnpm cache) → lint → typecheck → test → build.
+- [x] **P0-4** 🟥 GitHub Actions `ci.yml`: install (pnpm cache) → lint → typecheck → test → build.
   - AC: green run on the first push.
 - [x] **P0-5** 🟥 Add a `LICENSE` (PolyForm Noncommercial 1.0.0 or "All rights reserved") and a README stub with the project name and "Demo / assessment project" notice. Make sure `ARCHITECTURE.md`, `CLAUDE.md` and `TASKS.md` are in the repo root.
   - AC: files present in the repo root.
@@ -49,7 +49,7 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - [x] **P2-5** 🟥 `POST /v1/sync/push` implementing ARCH §4.4 steps 1–8 (row lock, duplicate, `SEQ_REUSED`, gap → 409, validate, apply, inbox, advance seq), with one transaction per event. Response includes the fresh inventory for touched variants.
 - [x] **P2-6** 🟥 Event appliers: `SALE_COMPLETED` (sale, lines, payments, movements, atomic `on_hand += delta`, discrepancy on < 0, server recompute → `total_mismatch` flag), `SALE_VOIDED`, `RETURN_COMPLETED` (over-return check under lock; parking when the sale is missing; re-apply parked events after a sale is inserted).
 - [x] **P2-7** 🟥 `GET /v1/sync/pull?cursor=`: products, variants, staff, inventory for the terminal's store, `nextCursor` and `lastAppliedSeq`.
-- [ ] **P2-8** 🟥 Integration tests (Testcontainers):
+- [x] **P2-8** 🟥 Integration tests (Testcontainers):
   - duplicate push applies once
   - gap returns 409 with `expectedSeq`
   - seq reuse is rejected
@@ -103,7 +103,7 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
   - AC: a new product appears on the terminal after the next pull.
 - [x] **P8-3** 🟨 Owner screens: discrepancy "count needed" list with an adjustment and reason; sync issues (parked and rejected); today's sales.
 - [ ] **P8-4** 🟥 `backup.yml`: nightly `pg_dump` → gzip → encrypt → upload to R2 (or a private artifact as a fallback), plus documented restore steps.
-- [ ] **P8-5** 🟥 Playwright end-to-end tests:
+- [x] **P8-5** 🟥 Playwright end-to-end tests:
   - (a) offline reload + 3 sales → badge "3 unsynced" → online → server has exactly 3
   - (b) two contexts as T1/T2, both offline, both sell the Linen Shirt M/Black → reconnect → both receipts on the server, on_hand −1, discrepancy present
   - (c) offline return restores local stock and syncs
@@ -148,9 +148,17 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 
 ## Follow-ups (log items found during work; don't fix silently)
 - **No task yet:** the back office can't add a size or colour to an existing product, change one's size or colour, or manage categories.
+- **No task yet:** error reports have no messages, and the till's stack traces are minified (no source maps are uploaded), so a till error may be hard to trace.
+- **No task yet:** error monitoring misses failures while the API starts, failures the till handles itself (such as sync) and anything that happens offline.
+- **No task yet:** the alert for rejected or parked events older than 24 h (ARCH §8.1) is not built.
 - **No task yet:** back-office sign-in is a short staff PIN, its lockout is in memory, and anyone who knows a store code can lock that store's sign-in for 5 minutes. A real shop needs a password or second factor (ARCH §11).
 - **No task yet:** two managers with the same PIN can't sign in to the back office, and nothing warns them why.
 - **No task yet:** the back office's sales view shows one day, with no range or export, and its GST is not reduced for returns.
+- **Handoff, Phase 8 built (P8-1 to P8-6):** the demo is live on Render, Neon and Pages; back office (`admin/`, ARCH §5.2, §7.1); `backup.yml`; Playwright against the real API, and smoke checks (§12); optional Sentry (`monitoring/`, §8.1).
+- **Handoff, decisions made:** the back-office token is kept in memory only; `DEMO_MODE` makes enrolment codes reusable; Render waits for every check on a commit, Pages does not; error reports are an allow-list with no messages.
+- **Handoff, working here:** `pnpm e2e` needs the Docker database and empties `pos_e2e`; without a DSN neither app sends anything; monitoring tests capture reports through the `transport` argument.
+- **Handoff, verified:** CI was green on `main` at 278671e (before P8-6), and the live health check, back-office sign-in and smoke checks passed. P8-6 was checked locally only, never against a real Sentry project.
+- **Handoff, left to do:** set the backup secrets, run Backup and do a restore drill (P8-4: the scheduled run of 28 Nov failed, `BACKUP_DATABASE_URL` not set); add the uptime monitor (P8-6, docs/DEPLOY.md §9); then Phase 9.
 - **Handoff, Phase 7 built (P7-1, P7-2):** `pwa/` (updater, idle rule, toast) with `pwa.config.ts`; `print/` (print service, `print.css`, auto-print, reprint); Playwright in `e2e/` with a stub API (ARCH §7.5, §7.6).
 - **Handoff, decisions made:** updates apply only on a tap between sales and never reload another busy tab; auto-print is off by default; the ABN is a placeholder; the print service adds the measured page length.
 - **Handoff, working here:** `pnpm e2e` builds first and rewrites `e2e/artifacts/*.pdf`; run `playwright install chromium` once; jsdom loads no images, so tests fire `load` on the QR before expecting a print.
@@ -192,7 +200,7 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **P9-1:** on a tablet, the always-focused scan box may keep opening the on-screen keyboard.
 - **No task yet:** while a dialog is open a scan cannot confirm it, but its characters still land in the focused field.
 - **No task yet:** any cashier can resume or discard any parked sale, approvals included, and parked sales never expire.
-- **P9-3:** the till has been run in headless desktop Chrome, not on a tablet or with a real scanner (including PIN hashing speed). The POS bundle is over 500 kB (about 170 kB gzipped).
+- **P9-3:** the till has been run in headless desktop Chrome, not on a tablet or with a real scanner (including PIN hashing speed). The POS bundle is about 720 kB (229 kB gzipped), of which error monitoring added about 32 kB.
 - **Handoff, Phase 3 built (P3-1 to P3-6):** `apps/pos` has the Dexie database (`db/`), enrolment, API client and pull (`sync/`), catalogue index and `useAvailable` (`catalog/`), `commitSale` (`checkout/`) and PIN checks (`staff/`).
 - **Handoff, for the UI (P4):** call `commitSale(cart, tender)` with price, SKU and name snapshots from the `CatalogIndex` entry; word each `CheckoutError` code for the cashier; log in with `listLoginStaff` then `verifyStaffPin` (`minRole: 'manager'` for approvals).
 - **Handoff, decisions made:** re-enrolling is refused; `https` API only (`http` on localhost); pull already marks events up to `lastAppliedSeq` synced; 5 wrong PINs lock one person for 5 minutes (ARCH §6.3, §11).
@@ -207,17 +215,14 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **Handoff, Phase 1 built:** `@pos/core` has money, GST, discounts, `calculateCart`, refunds, receipt/return numbers and Zod event/push/pull contracts, all imported from the package root.
 - **Handoff, pricing decisions:** whole-percent discounts; manager PIN when one line's combined discount is above 20%; only cash rounds to 5c; refunds are exact shares of the line total, with cash rounding kept in `roundingCents` (ARCH §6.4).
 - **Handoff, contract decisions:** return lines use `saleLineNo` (the QR carries line totals, ARCH §7.4); pull includes `store` (§4.6); schemas check shape and limits, never arithmetic.
-- **P0-4:** `ci.yml` passes when its steps run locally (Windows). Its new `test:int` step has not run in CI. Tick this after a push shows a green run.
 - **No task yet:** a terminal is not told when a return it saw as `parked` is later rejected (for example `OVER_RETURN`). It shows only under Sync issues in the back office.
 - **No task yet:** `ShortcutsAndParking.test.tsx` ("ignores them on an empty cart") sometimes fails in a full run (seen again in Phase 7) and passes on rerun; it may fire the key before the listener is attached.
 - **No task yet:** rejected events, and parked returns whose sale never arrives or was rejected, are listed under Sync issues but can't be replayed or dismissed, so the list only grows.
 - **No task yet:** the server does not recompute refund amounts, return totals or refund rounding, and `returns` has no flags column. It does not enforce the same-day void rule either.
 - **No task yet:** contracts allow any int4 quantity. An absurd one is accepted and flagged `total_mismatch`; only one that overflows a stock column is rejected. Consider a cap in `core`.
-- **P2-8:** all scenarios pass locally and the `test:int` CI step is added. Tick it after CI shows a green run.
 - **P9-1:** pull sends `categoryId` but no category names, so the terminal can't show or filter by category.
 - **No task yet:** a device that is already enrolled can't enrol again, so a terminal halted by a revoked token, `SEQ_REUSED` or `SEQ_GAP` stays red until the server side is fixed. Re-enrolling must keep unsynced events and set each counter to the higher of local and server.
 - **No task yet:** once a push or pull acknowledges a `parked` return, its restock leaves the local figure until the server has the sale and applies it.
-- **P8-5:** scenarios (a) to (d) pass locally against the real API and the CI `e2e` job is added. Tick it after that job is green on `main`.
 - **No task yet:** with the real API under test, `pg` warns that `client.query()` was called while a query was running; the trace goes through Prisma's `adapter-pg`. Check before moving to `pg` 9.
 - **No task yet:** `pnpm audit` in CI and Dependabot (ARCH §11).
 - **No task yet:** `stores` has no column for the ABN or returns policy printed on receipts (ARCH §7.5), so both are fixed text in `print/receipt-text.ts`, nor for the manager discount threshold (`core` defaults it to 20%).

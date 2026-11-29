@@ -3,10 +3,12 @@ import {
   Catch,
   type ExceptionFilter,
   HttpException,
+  Inject,
   Logger,
 } from '@nestjs/common';
 import type { ApiError, ErrorCode } from '@pos/core';
 
+import { ERROR_REPORTER, type ErrorReporter } from '../monitoring/error-reporter.js';
 import { ApiException } from './api-exception.js';
 
 interface JsonResponse {
@@ -57,10 +59,13 @@ function describeError(exception: unknown) {
 export class ApiExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(ApiExceptionFilter.name);
 
+  constructor(@Inject(ERROR_REPORTER) private readonly reporter: ErrorReporter) {}
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const { status, body } = toResponse(exception);
     if (status >= 500) {
       this.logger.error({ msg: 'unhandled error', error: describeError(exception) });
+      this.reporter.report(exception);
     }
     host.switchToHttp().getResponse<JsonResponse>().status(status).json(body);
   }

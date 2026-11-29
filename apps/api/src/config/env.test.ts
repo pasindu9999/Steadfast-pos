@@ -6,6 +6,24 @@ const DATABASE_URL = 'postgresql://pos:s3cret@127.0.0.1:5432/pos';
 const ADMIN_JWT_SECRET = 'a-secret-of-at-least-thirty-two-characters';
 
 describe('parseEnv', () => {
+  it('leaves error reporting off unless a Sentry DSN is set', () => {
+    expect(parseEnv({ DATABASE_URL }).SENTRY_DSN).toBeUndefined();
+    expect(parseEnv({ DATABASE_URL, SENTRY_DSN: '' }).SENTRY_DSN).toBeUndefined();
+  });
+
+  it('reads a Sentry DSN', () => {
+    const SENTRY_DSN = 'https://abc123@errors.example.com/7';
+
+    expect(parseEnv({ DATABASE_URL, SENTRY_DSN }).SENTRY_DSN).toBe(SENTRY_DSN);
+  });
+
+  it('refuses a malformed Sentry DSN without repeating it', () => {
+    const parse = () => parseEnv({ DATABASE_URL, SENTRY_DSN: 'http://s3cret@example.com/7' });
+
+    expect(parse).toThrow(/SENTRY_DSN/);
+    expect(parse).not.toThrow(/s3cret/);
+  });
+
   it('applies defaults for development', () => {
     expect(parseEnv({ DATABASE_URL })).toEqual({
       NODE_ENV: 'development',

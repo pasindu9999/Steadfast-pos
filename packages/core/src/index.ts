@@ -11,6 +11,7 @@ export * from './contracts/sync.js';
 export * from './contracts/terminals.js';
 export * from './discounts.js';
 export * from './money.js';
+export * from './monitoring.js';
 export * from './pin.js';
 export * from './receipt-no.js';
 export * from './returns.js';
