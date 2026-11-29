@@ -102,14 +102,14 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - [x] **P8-2** 🟥 Minimal back office (online): product list, create a product plus the size × colour variant matrix, edit price/SKU/barcode, receive stock (movement), archive.
   - AC: a new product appears on the terminal after the next pull.
 - [x] **P8-3** 🟨 Owner screens: discrepancy "count needed" list with an adjustment and reason; sync issues (parked and rejected); today's sales.
-- [ ] **P8-4** 🟥 `backup.yml`: nightly `pg_dump` → gzip → encrypt → upload to R2 (or a private artifact as a fallback), plus documented restore steps.
+- [x] **P8-4** 🟥 `backup.yml`: nightly `pg_dump` → gzip → encrypt → upload to R2 (or a workflow artifact as a fallback), plus documented restore steps.
 - [x] **P8-5** 🟥 Playwright end-to-end tests:
   - (a) offline reload + 3 sales → badge "3 unsynced" → online → server has exactly 3
   - (b) two contexts as T1/T2, both offline, both sell the Linen Shirt M/Black → reconnect → both receipts on the server, on_hand −1, discrepancy present
   - (c) offline return restores local stock and syncs
   - (d) receipt print view renders
   - AC: green locally and in CI on `main`.
-- [ ] **P8-6** 🟨 Uptime monitor on `/v1/health`; Sentry DSNs set via env (optional).
+- [x] **P8-6** 🟨 Uptime monitor on `/v1/health`; Sentry DSNs set via env (optional).
 
 ## Phase 9 — Final polish and submission (≈ 3–4 h, last)
 - [ ] **P9-1** 🟨 UI polish: consistent spacing and typography, empty and loading states, toasts, size ordering XS→XL, colour swatches, tablet layout check (iPad and Android sizes).
@@ -157,8 +157,8 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **Handoff, Phase 8 built (P8-1 to P8-6):** the demo is live on Render, Neon and Pages; back office (`admin/`, ARCH §5.2, §7.1); `backup.yml`; Playwright against the real API, and smoke checks (§12); optional Sentry (`monitoring/`, §8.1).
 - **Handoff, decisions made:** the back-office token is kept in memory only; `DEMO_MODE` makes enrolment codes reusable; Render waits for every check on a commit, Pages does not; error reports are an allow-list with no messages.
 - **Handoff, working here:** `pnpm e2e` needs the Docker database and empties `pos_e2e`; without a DSN neither app sends anything; monitoring tests capture reports through the `transport` argument.
-- **Handoff, verified:** CI was green on `main` at 278671e (before P8-6), and the live health check, back-office sign-in and smoke checks passed. P8-6 was checked locally only, never against a real Sentry project.
-- **Handoff, left to do:** set the backup secrets, run Backup and do a restore drill (P8-4: the scheduled run of 28 Nov failed, `BACKUP_DATABASE_URL` not set); add the uptime monitor (P8-6, docs/DEPLOY.md §9); then Phase 9.
+- **Handoff, verified:** CI was green on `main` at 1c5ed6f, and the live smoke checks passed; a backup to R2 was restored and an offline sale on the live till synced on 29 Nov. Error monitoring has never been tried against a real Sentry project.
+- **Handoff, left to do:** Phase 9. The uptime monitor is set up; Sentry DSNs are optional (docs/DEPLOY.md §10).
 - **Handoff, Phase 7 built (P7-1, P7-2):** `pwa/` (updater, idle rule, toast) with `pwa.config.ts`; `print/` (print service, `print.css`, auto-print, reprint); Playwright in `e2e/` with a stub API (ARCH §7.5, §7.6).
 - **Handoff, decisions made:** updates apply only on a tap between sales and never reload another busy tab; auto-print is off by default; the ABN is a placeholder; the print service adds the measured page length.
 - **Handoff, working here:** `pnpm e2e` builds first and rewrites `e2e/artifacts/*.pdf`; run `playwright install chromium` once; jsdom loads no images, so tests fire `load` on the QR before expecting a print.
