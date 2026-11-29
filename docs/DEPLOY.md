@@ -78,7 +78,8 @@ deploy again.
 Run once from your machine. It only adds what is missing, so running it again is safe.
 
 - [ ] Create `apps/api/.env.production.local` with one line, `DIRECT_URL=` followed by the Neon
-      direct connection string.
+      direct connection string. Never put it in `apps/api/.env`: your local commands read that file,
+      and the local ones refuse to run while it names another host.
 - [ ] Check that `git status` does **not** list the file.
 - [ ] ```bash
       pnpm install

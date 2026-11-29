@@ -1,6 +1,6 @@
 /** The guard in front of every destructive or schema-changing local command (CLAUDE.md). */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,5 +56,20 @@ describe('assert-local-database', () => {
     writeFileSync(join(folder, '.env'), `DIRECT_URL=${REMOTE}\n`);
 
     expect(guard({ DATABASE_URL: LOCAL }).status).toBe(1);
+  });
+});
+
+describe('local database scripts', () => {
+  const { scripts } = JSON.parse(
+    readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+  ) as { scripts: Record<string, string> };
+
+  // `db:seed:prod` is the one command meant to write to a remote database.
+  it.each(['db:migrate', 'db:reset', 'db:seed'])('%s runs the guard first', (name) => {
+    expect(scripts[name]).toMatch(/^node scripts\/assert-local-database\.mjs && /);
+  });
+
+  it('db:seed:large goes through db:seed', () => {
+    expect(scripts['db:seed:large']).toBe('pnpm db:seed --large');
   });
 });

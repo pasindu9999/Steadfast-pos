@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { DEVICE_TOKEN, enrolFixture, fakeFetch, TERMINAL_ID } from '../test/api-fixtures';
 import { storeFixture } from '../test/fixtures';
-import { ApiRequestError, createApiClient } from './api-client';
+import { ApiRequestError, createApiClient, createRequest } from './api-client';
 
 const BASE = 'https://api.test';
 
@@ -206,5 +206,30 @@ describe('pull', () => {
 
     expect(fetchFn).toHaveBeenCalledOnce();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('createRequest', () => {
+  const anything = { safeParse: (data: unknown) => ({ success: true as const, data }) };
+
+  it('sends what it is given under /v1, never from a cache', async () => {
+    const fetchFn = fakeFetch(200, { ok: true });
+    const request = createRequest({ baseUrl: BASE, fetchFn });
+
+    const body = await request('/admin/products/1', anything, { method: 'PATCH', body: '{}' });
+
+    expect(body).toEqual({ ok: true });
+    const { url, init } = sent(fetchFn);
+    expect(url).toBe('https://api.test/v1/admin/products/1');
+    expect(init).toMatchObject({ method: 'PATCH', body: '{}', cache: 'no-store' });
+  });
+
+  it('keeps the values a duplicate error names', async () => {
+    const body = { error: { code: 'DUPLICATE_SKU', message: 'taken' }, values: ['A', 'B'] };
+    const request = createRequest({ baseUrl: BASE, fetchFn: fakeFetch(409, body) });
+
+    const error = await failure(request('/admin/products', anything, { method: 'POST' }));
+
+    expect(error).toMatchObject({ status: 409, code: 'DUPLICATE_SKU', values: ['A', 'B'] });
   });
 });

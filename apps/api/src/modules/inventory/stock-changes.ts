@@ -1,3 +1,4 @@
+import { MISC_SKU } from '@pos/core';
 import { v7 as uuidv7 } from 'uuid';
 
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -43,18 +44,37 @@ export class StockChanges {
     for (const [storeId, deltas] of stores) {
       const levels = await addStock(tx, storeId, deltas);
       const short = levels.filter((level) => level.onHand < 0 && deltas.get(level.variantId)! < 0);
+      if (short.length === 0) continue;
+      const countable = await countableVariants(
+        tx,
+        short.map((level) => level.variantId),
+      );
       // `skipDuplicates` is `ON CONFLICT DO NOTHING`: two transactions can't open two rows for one
       // variant, thanks to the `one_open_discrepancy` index (ARCH §5.2).
       await tx.stockDiscrepancy.createMany({
-        data: short.map(({ variantId, onHand }) => ({
-          id: uuidv7(),
-          storeId,
-          variantId,
-          onHandAtDetection: onHand,
-          triggerEventId,
-        })),
+        data: short
+          .filter(({ variantId }) => countable.has(variantId))
+          .map(({ variantId, onHand }) => ({
+            id: uuidv7(),
+            storeId,
+            variantId,
+            onHandAtDetection: onHand,
+            triggerEventId,
+          })),
         skipDuplicates: true,
       });
     }
   }
+}
+
+/** The placeholder for unknown items has no stock of its own, so nobody can count it (ARCH §13). */
+async function countableVariants(
+  tx: Prisma.TransactionClient,
+  variantIds: string[],
+): Promise<Set<string>> {
+  const variants = await tx.productVariant.findMany({
+    where: { id: { in: variantIds }, sku: { not: MISC_SKU } },
+    select: { id: true },
+  });
+  return new Set(variants.map((variant) => variant.id));
 }

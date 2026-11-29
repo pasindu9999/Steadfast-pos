@@ -19,6 +19,12 @@ async function openLogin() {
 const pinBox = () => screen.getByLabelText<HTMLInputElement>('PIN');
 
 describe('LoginScreen', () => {
+  it('links to the back office, which has its own sign-in', async () => {
+    await openLogin();
+
+    expect(screen.getByRole('link', { name: 'Back office' }).getAttribute('href')).toBe('/admin');
+  });
+
   it('lists the active staff by name, and nobody else', async () => {
     await openLogin();
 

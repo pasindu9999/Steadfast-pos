@@ -19,6 +19,16 @@ terminal's sales), then refund it, with a manager PIN where needed. A manager ca
 of the same day on the terminal that made it. Receipts print on 80 mm paper through the browser, with
 automatic printing as a setting and reprints from Returns.
 
+## Live demo
+
+| | Address |
+|---|---|
+| Till | <https://apparel-pos-34k.pages.dev> |
+| API health check | <https://apparel-pos-api.onrender.com/v1/health> |
+
+Set up a till with an enrolment code and PIN from [Demo data](#demo-data). The API runs on a free
+plan, so its first request after a quiet spell can take about a minute.
+
 ## Prerequisites
 
 - Node.js 24
@@ -86,6 +96,16 @@ To set up a terminal, open the POS, enter the API address (`http://localhost:300
 hosts need `https`) and an enrolment code. A browser profile can be enrolled once; clear the site's
 data to start again.
 
+## Back office
+
+Open `/admin` (or follow **Back office** on the staff login screen) and sign in with store code
+`S01` and the manager PIN. There you can search, create, edit and archive products and receive
+stock; tills get the changes at their next sync. It needs a connection, and a reload signs out.
+
+It also has **Count needed** (stock that went below zero: sync both tills, count, save with a
+reason), **Sync issues** (events the server is holding or refused) and **Sales** (one day's totals
+in the store's time zone).
+
 ## Printing
 
 Receipts print through the browser's print dialog, offline, to any printer the device knows. Press
@@ -123,7 +143,7 @@ Samples, made by the browser tests: [sale receipt](e2e/artifacts/sale-receipt.pd
 | `pnpm --filter e2e exec playwright install chromium` | Once, before the first `pnpm e2e` |
 | `pnpm --filter pos icons` | Redraw the app icons from `apps/pos/public/icon.svg` |
 | `pnpm --filter api db:migrate` | Apply and create Prisma migrations |
-| `pnpm --filter api db:seed` | Demo catalogue: 15 products, 120 variants, plus the misc item |
+| `pnpm --filter api db:seed` | Demo catalogue: 15 products, 120 variants, plus the misc item (refuses non-local URLs, as `db:seed:large` does) |
 | `pnpm --filter api db:seed:large` | 4,000 variants for the performance demo |
 | `pnpm --filter api db:reset` | Drop and recreate the local database (refuses non-local URLs) |
 

@@ -63,6 +63,23 @@ const statuses = async (database: PosDatabase) =>
 const syncedFlags = async (database: PosDatabase) =>
   (await database.stockMovements.orderBy('id').toArray()).map((row) => row.synced);
 
+describe('applyPull: a product made in the back office', () => {
+  it('can be scanned after the next pull', async () => {
+    const database = createTestDb();
+    await first(database);
+
+    await next(database, {
+      products: [productFixture({ id: 'p2', name: 'Summer Tee' })],
+      variants: [variantFixture({ id: 'v9', productId: 'p2', sku: 'TEE', barcode: '2000000009' })],
+      inventory: [{ variantId: 'v9', onHand: 4 }],
+    });
+
+    const index = await loadCatalogIndex(database);
+    expect(index.lookup('2000000009')?.displayName).toBe('Summer Tee — Black / M');
+    expect(index.search('summer')).toHaveLength(1);
+  });
+});
+
 describe('applyPull: first pull', () => {
   it('stores the store, catalogue, staff, stock and cursor', async () => {
     const database = createTestDb();

@@ -97,11 +97,11 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
   - AC: print preview fits 80 mm with no clipping and the QR code is legible.
 
 ## Phase 8 — Deployment, back office and end-to-end tests (≈ 4 h)
-- [ ] **P8-1** 🟥 Neon project (Singapore), Render web service (Singapore, Starter or Free for the demo) with `prisma migrate deploy`, Cloudflare Pages for `apps/pos` with `VITE_API_URL`; production seed run.
+- [x] **P8-1** 🟥 Neon project (Singapore), Render web service (Singapore, Starter or Free for the demo) with `prisma migrate deploy`, Cloudflare Pages for `apps/pos` with `VITE_API_URL`; production seed run.
   - AC: the public URLs work, and a demo terminal can be enrolled using codes listed in the README.
-- [ ] **P8-2** 🟥 Minimal back office (online): product list, create a product plus the size × colour variant matrix, edit price/SKU/barcode, receive stock (movement), archive.
+- [x] **P8-2** 🟥 Minimal back office (online): product list, create a product plus the size × colour variant matrix, edit price/SKU/barcode, receive stock (movement), archive.
   - AC: a new product appears on the terminal after the next pull.
-- [ ] **P8-3** 🟨 Owner screens: discrepancy "count needed" list with an adjustment and reason; sync issues (parked and rejected); today's sales.
+- [x] **P8-3** 🟨 Owner screens: discrepancy "count needed" list with an adjustment and reason; sync issues (parked and rejected); today's sales.
 - [ ] **P8-4** 🟥 `backup.yml`: nightly `pg_dump` → gzip → encrypt → upload to R2 (or a private artifact as a fallback), plus documented restore steps.
 - [ ] **P8-5** 🟥 Playwright end-to-end tests:
   - (a) offline reload + 3 sales → badge "3 unsynced" → online → server has exactly 3
@@ -147,6 +147,10 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 ---
 
 ## Follow-ups (log items found during work; don't fix silently)
+- **No task yet:** the back office can't add a size or colour to an existing product, change one's size or colour, or manage categories.
+- **No task yet:** back-office sign-in is a short staff PIN, its lockout is in memory, and anyone who knows a store code can lock that store's sign-in for 5 minutes. A real shop needs a password or second factor (ARCH §11).
+- **No task yet:** two managers with the same PIN can't sign in to the back office, and nothing warns them why.
+- **No task yet:** the back office's sales view shows one day, with no range or export, and its GST is not reduced for returns.
 - **Handoff, Phase 7 built (P7-1, P7-2):** `pwa/` (updater, idle rule, toast) with `pwa.config.ts`; `print/` (print service, `print.css`, auto-print, reprint); Playwright in `e2e/` with a stub API (ARCH §7.5, §7.6).
 - **Handoff, decisions made:** updates apply only on a tap between sales and never reload another busy tab; auto-print is off by default; the ABN is a placeholder; the print service adds the measured page length.
 - **Handoff, working here:** `pnpm e2e` builds first and rewrites `e2e/artifacts/*.pdf`; run `playwright install chromium` once; jsdom loads no images, so tests fire `load` on the QR before expecting a print.
@@ -166,7 +170,7 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **No task yet:** camera scanning of the receipt QR is not built; a code arrives from a 2D HID scanner or the clipboard (ARCH §7.4).
 - **No task yet:** the till does not use `GET /v1/receipts/:receiptNo`, so another terminal's sale without a readable code (over about 45 lines, or a lost receipt) can be returned only where it was made, and returns made elsewhere are not counted until the server rejects the excess.
 - **No task yet:** the receipt QR is not signed. A manager PIN guards sales a terminal has no record of; a forged unknown sale would stay parked on the server.
-- **No task yet / P8-3:** a void on one terminal and a QR return of the same sale on the other are both accepted locally; the server rejects whichever arrives second, after the money has moved.
+- **No task yet:** a void on one terminal and a QR return of the same sale on the other are both accepted locally; the server rejects whichever arrives second, after the money has moved. It shows under Sync issues.
 - **No task yet:** a sale the server rejected can still be voided or returned locally; the server then rejects the void, or parks the return for good.
 - **No task yet:** returns offer no store credit, the $100.00 approval threshold is a constant in `core`, and a return does not record which manager approved it.
 - **No task yet:** a scan while a field other than the lookup box has the focus also leaves its characters in that field, such as the return reason.
@@ -181,11 +185,11 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **Handoff, for returns and print (P6, P7):** `receiptQrSchema` in core reads the QR; `loadReceipt` and `/receipt/:id` can serve history and reprint.
 - **Handoff, decisions made:** manager PIN rules, 50 ms scanner gap, `MISC` placeholder, change capped at $1,000, parked sales kept in `settings` (ARCH §6.3, §7.2–§7.4, §9).
 - **Handoff, working here:** screen tests start with `// @vitest-environment jsdom` and use `test/render.tsx` and `test/key-clock.ts`; rules live in plain modules beside the components.
-- **P5 / P8-3:** a misc item is sold on the `MISC` variant (price 0, no stock), so the server will flag `price_drift` and open a stock discrepancy for it. The server should exempt it.
 - **No task yet:** a sale does not record which manager approved a discount, quantity or misc item.
 - **No task yet:** the sale on the till and the cashier login are in memory, so a manual reload or a closed tab loses them (parked sales survive). An app update waits until no sale is open.
 - **No task yet:** returns are listed on the till only under their sale, so a return of a sale known only from its code is listed only while that code is looked up.
 - **P9-1:** the cash dialog needs scrolling on screens under about 820 px high.
+- **P9-1 / P9-2:** the enrolment screen has no styling: its fields have no borders, its button looks like text, and the tap targets are under 48 px. Seen on the live demo.
 - **P9-1:** on a tablet, the always-focused scan box may keep opening the on-screen keyboard.
 - **No task yet:** while a dialog is open a scan cannot confirm it, but its characters still land in the focused field.
 - **No task yet:** any cashier can resume or discard any parked sale, approvals included, and parked sales never expire.
@@ -205,19 +209,17 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **Handoff, pricing decisions:** whole-percent discounts; manager PIN when one line's combined discount is above 20%; only cash rounds to 5c; refunds are exact shares of the line total, with cash rounding kept in `roundingCents` (ARCH §6.4).
 - **Handoff, contract decisions:** return lines use `saleLineNo` (the QR carries line totals, ARCH §7.4); pull includes `store` (§4.6); schemas check shape and limits, never arithmetic.
 - **P0-4:** `ci.yml` passes when its steps run locally (Windows). Its new `test:int` step has not run in CI. Tick this after a push shows a green run.
-- **No task yet:** a terminal is not told when a return it saw as `parked` is later rejected (for example `OVER_RETURN`). It shows only in `sync_inbox`.
+- **No task yet:** a terminal is not told when a return it saw as `parked` is later rejected (for example `OVER_RETURN`). It shows only under Sync issues in the back office.
 - **No task yet:** `ShortcutsAndParking.test.tsx` ("ignores them on an empty cart") sometimes fails in a full run (seen again in Phase 7) and passes on rerun; it may fire the key before the listener is attached.
-- **P8-3:** nothing lists or replays rejected events, or parked returns whose sale never arrives or was rejected.
+- **No task yet:** rejected events, and parked returns whose sale never arrives or was rejected, are listed under Sync issues but can't be replayed or dismissed, so the list only grows.
 - **No task yet:** the server does not recompute refund amounts, return totals or refund rounding, and `returns` has no flags column. It does not enforce the same-day void rule either.
 - **No task yet:** contracts allow any int4 quantity. An absurd one is accepted and flagged `total_mismatch`; only one that overflows a stock column is rejected. Consider a cap in `core`.
 - **P2-8:** all scenarios pass locally and the `test:int` CI step is added. Tick it after CI shows a green run.
-- **P8-2 / P9-1:** pull sends `categoryId` but no category names, so the terminal can't show or filter by category.
+- **P9-1:** pull sends `categoryId` but no category names, so the terminal can't show or filter by category.
 - **No task yet:** a device that is already enrolled can't enrol again, so a terminal halted by a revoked token, `SEQ_REUSED` or `SEQ_GAP` stays red until the server side is fixed. Re-enrolling must keep unsynced events and set each counter to the higher of local and server.
 - **No task yet:** once a push or pull acknowledges a `parked` return, its restock leaves the local figure until the server has the sale and applies it.
-- **P8-2:** a catalogue write transaction must finish within 60 s, or the pull cursor can miss its rows. Back-office writes must also go through the database, whose trigger stamps `updated_at`.
 - **P8-5:** add a Playwright CI job on `main` (ARCH §8.6). `pnpm e2e` exists (P7); scenarios (a) to (c) against the real API are still to be written.
 - **No task yet:** `pnpm audit` in CI and Dependabot (ARCH §11).
 - **No task yet:** `stores` has no column for the ABN or returns policy printed on receipts (ARCH §7.5), so both are fixed text in `print/receipt-text.ts`, nor for the manager discount threshold (`core` defaults it to 20%).
-- **P8-2:** the till keeps sales, returns and voids within the contract limits. The back office should limit SKUs to 64 characters, and names so that `Name — Colour / Size` fits 200.
 - **P4-2:** a "misc item" has no variant, but `sale_lines.variant_id` and the `SALE_COMPLETED` contract require one.
 - **No task yet:** two terminals that each partially return the same line without knowing of the other can differ from the line total by 1c.

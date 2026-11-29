@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 
 const DEVELOPMENT_ORIGINS = ['http://localhost:5173', 'http://localhost:4173'];
@@ -40,17 +41,24 @@ const envSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
+    /** Signs back-office tokens (ARCH §11). */
+    ADMIN_JWT_SECRET: z.string().min(32).optional(),
   })
   .transform((env, context) => {
-    if (env.CORS_ORIGINS === undefined && env.NODE_ENV === 'production') {
-      context.addIssue({
-        code: 'custom',
-        path: ['CORS_ORIGINS'],
-        message: 'required in production',
-      });
-      return z.NEVER;
+    if (env.NODE_ENV === 'production') {
+      for (const name of ['CORS_ORIGINS', 'ADMIN_JWT_SECRET'] as const) {
+        if (env[name] === undefined) {
+          context.addIssue({ code: 'custom', path: [name], message: 'required in production' });
+        }
+      }
+      if (context.issues.length > 0) return z.NEVER;
     }
-    return { ...env, CORS_ORIGINS: env.CORS_ORIGINS ?? DEVELOPMENT_ORIGINS };
+    return {
+      ...env,
+      CORS_ORIGINS: env.CORS_ORIGINS ?? DEVELOPMENT_ORIGINS,
+      // Outside production, a secret for this run only: sign-ins end with a restart.
+      ADMIN_JWT_SECRET: env.ADMIN_JWT_SECRET ?? randomBytes(48).toString('base64url'),
+    };
   });
 
 export type Env = z.infer<typeof envSchema>;

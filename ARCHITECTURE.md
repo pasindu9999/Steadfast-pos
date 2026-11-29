@@ -274,6 +274,11 @@ Counts, the saved stop and the last sync time come from the database through `li
 - **The database allows negative stock on purpose**: there is no `CHECK (on_hand >= 0)`.
 - When an apply drives `on_hand < 0`, the server inserts a `stock_discrepancies` row (one open row per store and variant, enforced by a partial unique index) that references the triggering event. Only a delta that lowers the level raises one: a return that leaves stock negative does not.
 - **Resolution workflow**: the owner's "Count needed" list → physical count → `adjustment` movement with a reason (`missed_receipt`, `unlogged_return`, `theft_or_loss`, `miscount`) → discrepancy resolved. The full audit trail stays in the ledger.
+  - The list shows each open item with the level now and when first seen, and the receipt that took it below zero. It asks for both tills to be synced before counting.
+  - The count is sent with the level the owner saw. In one transaction the server locks the stock row, then the discrepancy (a push takes them in the same order, so they can't deadlock). If the level has changed it answers `409 STOCK_CHANGED`, and a second resolution gets `409 ALREADY_RESOLVED`; neither writes anything.
+  - The movement is `counted − on_hand` (none when they match), with `source_type = 'discrepancy'`, the signed-in person's id and the note `reason: note`. The same text is kept on the discrepancy. The count may not be negative.
+  - Stock that goes below zero again opens a new discrepancy.
+  - The `MISC` placeholder (§13) never opens one.
 - **Why not last-write-wins?** Both terminals would report "0" and the server would store 0. That hides the error and loses the signal that something upstream (a supplier delivery or a return) was never recorded.
 
 ### 5.3 At the till
@@ -589,6 +594,16 @@ At start-up all active variants (4,000 × ~300 B ≈ 1–2 MB) load into an in-m
 ### 7.1 Catalogue
 The back-office screens (online) create products, generate a size × colour variant matrix, set SKU, barcode, price and initial stock (posted as `receive` movements), and edit or archive. The demo is pre-seeded with about 15 products and about 120 variants. The seed also adds the `MISC` placeholder variant (§13). `pnpm --filter api db:seed:large` generates 4,000 variants to demonstrate search and scan performance at the required scale.
 
+**The back office** is part of the same app, at `/admin`, with its own layout and sign-in (§11). The till links to it only from the staff login screen, starts no sync there, and never imports it.
+- It works **online only**. While the health check fails it says "Requires connection", holds its forms and checks again every 5 s.
+- **Products**: a list of 25 a page, searched by name, SKU or barcode, with archived products shown on request. A new product takes colours and sizes and makes one variant of each, with a suggested SKU; SKU, barcode, price and opening stock can be typed over. SKUs are upper-case, and neither SKUs nor barcodes hold spaces. Names are limited so that `Name — Colour / Size` fits a sale line.
+- A taken SKU or barcode is refused by name (`409 DUPLICATE_SKU` or `DUPLICATE_BARCODE`) and nothing is written. Details, price, SKU and barcode can be edited. Archiving a product or one variant sets `is_active = false`; both can be restored. The `MISC` placeholder is hidden and can't be changed. Adding a size or colour to an existing product is not built.
+- **Deliveries**: each line carries a UUIDv7 made by the screen and kept until the delivery is recorded, and that id is the movement's. Sending a request again adds nothing; an id reused with another quantity or variant is refused (`DUPLICATE_ID`) with the whole request. Stock is received at the signed-in person's store.
+- Every write is one short transaction, so terminals receive it with their next pull (§4.6).
+- **Count needed**: §5.2.
+- **Sync issues**: the store's parked and rejected events, newest first, at most 200 with the total, each with its terminal, number, status and error code. Payloads and server messages are not sent. Nothing can be replayed or dismissed from there.
+- **Sales**: one day at a time, today by default, cut at midnight in the store's time zone (so a daylight-saving day is 23 or 25 hours). Sales and returns count on the day each was made, by the device clock, and only once synced. Totals: completed sales and their GST, cash and card, voided sales (counted apart), refunds by method with cash rounding included, and net (sales less refunds). GST is not reduced for returns. The sales are listed with their flags (§5.4), and the returns.
+
 ### 7.2 Checkout
 1. The scan/search box has focus at all times. Scanner keystrokes arrive within about 30 ms of each other and end with Enter. A burst of at least 4 characters, never more than 50 ms apart (room for Bluetooth jitter) and ending in Enter, is a scan; an exact SKU or barcode match adds the item instantly (O(1) map lookup). Scanning the same item again increments its quantity. The whole window is watched, so a scan is read whatever has the focus and its Enter never presses a button. While a dialog is open a scan is ignored, so it can never confirm a step.
 2. Typed text runs a name search over the in-memory index (prefix plus token match, top 8 results, arrow keys + Enter to select). Enter adds the result chosen with the arrow keys; otherwise the exact SKU or barcode; otherwise the first result. With no match, a message offers a misc item (§13).
@@ -762,6 +777,8 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 ## 11. Security
 - **Device enrolment** uses a one-time code generated by the owner. Each device gets a random 256-bit bearer token, stored **hashed (SHA-256)** on the server, and can be revoked per terminal. The code is also stored only as a hash, ignores case and spaces, and has a stricter rate limit. Enrolling again replaces the terminal's previous token. The terminal accepts only an `https` API address (`http` for localhost), and refuses to enrol a device that is already enrolled, so local counters are never overwritten; a wiped device resumes from the server's counters (§4.3). The **demo seed** alone marks its codes as demo codes (`enrolment_code_reusable`), and the API accepts one again only while `DEMO_MODE=true` (off by default). In demo mode, enrolling again moves the terminal to the new device, which resumes its counters (§4.3); the previous device's token stops working, and sales it had not sent can't be sent. Without demo mode every code works once.
 - **Staff PINs** are stored as PBKDF2 hashes (WebCrypto), synced to terminals, and verified offline. `hashPin` and `verifyPin` live in `packages/core` (format `pbkdf2-sha256$iterations$salt$hash`, 210,000 iterations), so the server and terminals share one implementation. Roles are cashier, manager and owner, each allowed everything the one before it is. Login and manager approval both pick the person first, then take the PIN. **Lockout**: 5 consecutive failed attempts lock that person on that terminal for 5 minutes. The count is shared by login and approval, kept in IndexedDB so a reload doesn't reset it, and cleared by a success. An attempt is counted before it is hashed, so simultaneous attempts can't pass the limit; input that isn't 4–8 digits is not counted. The lock follows the device clock.
+- **Back-office sign-in**: the store code and a manager's or owner's staff PIN, checked by the API, which answers with a signed token (HS256, `ADMIN_JWT_SECRET`) that lasts 30 minutes and opens `/v1/admin/*` only. A device token is refused there, and the admin token is refused by sync. The till and API are on different sites, where browsers block cookies, so the token travels in the `Authorization` header and is **kept in memory only**: a reload signs out, and nothing is stored on the device. Every request reads the staff row again, so deactivating or demoting someone ends their access at once. A cashier, a wrong PIN and an unknown store get the same answer, and a PIN shared by two managers signs nobody in, because changes are recorded by name.
+- **Back-office guessing**: 5 attempts per store and client address, or 30 per store, within 15 minutes lock sign-in for 5 minutes, counted before the PIN is checked, on top of the strict rate limit. The count is in the memory of the single API instance. PINs are short, so this is a demo-grade control: the published demo manager PIN opens the demo's back office, and a real shop would need a password or second factor.
 - **Validation**: every sync payload is validated by a Zod schema (shared contract). Prisma uses parameterised queries. The database role used by the API has least privilege (no DDL).
 - **Transport**: HTTPS only. CORS restricted to the POS origin. Helmet headers. Rate limiting through `@nestjs/throttler`.
 - **No cardholder data is stored** (only the EFTPOS reference and optionally the last 4 digits), which keeps the POS out of PCI scope.
@@ -795,7 +812,7 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 | Sync | Long outage (days) | Outbox is unbounded in practice (~2 KB per sale); batches of 50 on reconnect |
 | Sync | Corrupt or invalid event | Stored as `rejected` for repair, queue continues, red badge, owner alert |
 | Stock | Negative stock | Allowed. Discrepancy raised. Count workflow. |
-| Stock | Unknown barcode | "Misc item" (manager PIN, typed price up to $10,000), sold as the seeded placeholder variant `MISC` with the unknown code in the line name. The price differs from the placeholder's $0, so the server flags `price_drift`, which marks the sale for a catalogue fix. Without the placeholder in the catalogue, the option is not offered. |
+| Stock | Unknown barcode | "Misc item" (manager PIN, typed price up to $10,000), sold as the seeded placeholder variant `MISC` with the unknown code in the line name. The price differs from the placeholder's $0, so the server flags `price_drift`, which marks the sale for a catalogue fix. The placeholder's stock level means nothing, so it opens no discrepancy and is hidden from the back office. Without the placeholder in the catalogue, the option is not offered. |
 | Stock | Duplicate barcode across variants | Prevented by a unique constraint; the import validator reports conflicts |
 | Money | Discount > subtotal, % > 100, negative | Validated in `core`; capped or rejected in the UI |
 | Money | Rounding drift between client and server | Single implementation in `core`; mismatch flagged, never rejected |
@@ -835,10 +852,16 @@ The steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
 | POST | `/sync/push` | device token | Ordered, idempotent event ingest (§4.4) |
 | GET | `/sync/pull?cursor=` | device token | Catalogue, staff and inventory deltas plus `lastAppliedSeq` (§4.6) |
 | GET | `/receipts/:receiptNo` | device token | Online receipt lookup across the terminals of one store |
-| CRUD | `/admin/products`, `/admin/variants` | owner session | Catalogue management, variant matrix |
-| POST | `/admin/stock/adjustments` | owner session | Receive, count and adjustment movements |
-| GET/PATCH | `/admin/discrepancies` | owner session | Count-needed queue and resolution |
-| GET | `/admin/sync/issues` | owner session | Parked and rejected inbox events |
+| POST | `/admin/session` | store code + PIN | Back-office token for a manager or owner (§11) |
+| GET | `/admin/categories` | admin token | Category names |
+| GET, POST | `/admin/products` | admin token | List and search; create a product with its variants |
+| GET, PATCH | `/admin/products/:id` | admin token | Detail with this store's stock; edit or archive |
+| PATCH | `/admin/variants/:id` | admin token | Price, SKU, barcode, archive |
+| POST | `/admin/stock/receive` | admin token | A delivery, as `receive` movements (§7.1) |
+| GET | `/admin/discrepancies` | admin token | The open "count needed" items (§5.2) |
+| PATCH | `/admin/discrepancies/:id` | admin token | Save a count: adjustment movement, resolved |
+| GET | `/admin/sync/issues` | admin token | Parked and rejected inbox events |
+| GET | `/admin/sales/today?date=` | admin token | One day's totals, sales and returns, today by default |
 
 ## Appendix B — Glossary
 - **Outbox**: an ordered local queue of immutable events waiting to be sent.

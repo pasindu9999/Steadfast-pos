@@ -1,9 +1,11 @@
 /**
- * The only code in the terminal that calls `fetch` (CLAUDE.md rule 1). Checkout never imports it.
+ * The only code in the app that calls `fetch` (CLAUDE.md rule 1). Checkout never imports it; the
+ * back office builds its calls on `createRequest`.
  * Every response is parsed with the shared contracts before anything uses it.
  */
 import {
   apiErrorSchema,
+  duplicateValuesSchema,
   type EnrolResponse,
   enrolResponseSchema,
   healthResponseSchema,
@@ -34,6 +36,8 @@ export class ApiRequestError extends Error {
     readonly code: string | null = null,
     /** Where to resend from, after a `SEQ_GAP` (ARCH §4.4). */
     readonly expectedSeq: number | null = null,
+    /** The SKUs or barcodes a duplicate error names. */
+    readonly values: readonly string[] = [],
   ) {
     super(`API request failed: ${[kind, status, code].filter((part) => part !== null).join(' ')}`);
   }
@@ -67,12 +71,13 @@ function parseJson(text: string): unknown {
   }
 }
 
-export function createApiClient({
+/** One call to a path under `/v1`, with its answer checked against a contract. */
+export function createRequest({
   baseUrl,
   fetchFn = (input, init) => fetch(input, init),
   timeoutMs = DEFAULT_TIMEOUT_MS,
-}: ApiClientOptions): ApiClient {
-  async function request<T>(
+}: ApiClientOptions) {
+  return async function request<T>(
     path: string,
     schema: Schema<T>,
     init: RequestInit,
@@ -107,12 +112,18 @@ export function createApiClient({
       }
       const failure = apiErrorSchema.safeParse(body);
       const code = failure.success ? failure.data.error.code : null;
-      throw new ApiRequestError('http', response.status, code);
+      const duplicate = duplicateValuesSchema.safeParse(body);
+      const values = duplicate.success ? duplicate.data.values : [];
+      throw new ApiRequestError('http', response.status, code, null, values);
     }
     const parsed = schema.safeParse(body);
     if (!parsed.success) throw new ApiRequestError('invalid_response', response.status);
     return parsed.data;
-  }
+  };
+}
+
+export function createApiClient(options: ApiClientOptions): ApiClient {
+  const request = createRequest(options);
 
   return {
     health: async () => {

@@ -15,13 +15,14 @@
     "db:migrate": "node scripts/assert-local-database.mjs && prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:reset": "node scripts/assert-local-database.mjs && prisma migrate reset",
-    "db:seed": "pnpm --filter @pos/core build && prisma generate && tsc -p tsconfig.seed.json && node dist-seed/prisma/seed.js",
+    "db:seed": "node scripts/assert-local-database.mjs && pnpm --filter @pos/core build && prisma generate && tsc -p tsconfig.seed.json && node dist-seed/prisma/seed.js",
     "db:seed:large": "pnpm db:seed --large",
     "db:seed:prod": "pnpm --filter @pos/core build && prisma generate && tsc -p tsconfig.seed.json && node --env-file=.env.production.local dist-seed/prisma/seed.js"
   },
   "dependencies": {
     "@nestjs/common": "12.6.2",
     "@nestjs/core": "12.6.2",
+    "@nestjs/jwt": "12.0.5",
     "@nestjs/platform-express": "12.6.2",
     "@nestjs/throttler": "6.8.0",
     "@pos/core": "workspace:*",
