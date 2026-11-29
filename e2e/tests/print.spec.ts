@@ -9,7 +9,7 @@ import type { Page } from '@playwright/test';
 
 import { BULK_ITEMS, ITEMS, type StubApi } from '../support/stub-api.js';
 import { expect, test } from '../support/test.js';
-import { logIn, payCash, scan, setUpTill } from '../support/till.js';
+import { expectAppHidden, logIn, payCash, scan, setUpTill } from '../support/till.js';
 
 /** CSS pixels. */
 const px = (mm: number) => (mm * 96) / 25.4;
@@ -114,13 +114,6 @@ async function asPaper(page: Page): Promise<void> {
 async function asScreen(page: Page): Promise<void> {
   await page.setViewportSize(SCREEN);
   await page.emulateMedia({ media: null });
-}
-
-async function expectAppHidden(page: Page): Promise<void> {
-  await expect(page.getByRole('banner')).toBeHidden();
-  await expect(page.getByTestId('sync-badge')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeHidden();
-  await expect(page.getByRole('heading', { level: 2 })).toBeHidden();
 }
 
 async function codeWidth(page: Page): Promise<number> {

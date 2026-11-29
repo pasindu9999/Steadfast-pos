@@ -139,13 +139,38 @@ Samples, made by the browser tests: [sale receipt](e2e/artifacts/sale-receipt.pd
 | `pnpm typecheck` | TypeScript check in all workspaces |
 | `pnpm test` | Unit tests (Vitest) |
 | `pnpm test:int` | API integration tests (needs Docker) |
-| `pnpm e2e` | Build the app and run the browser tests (no API or Docker needed); rewrites the sample PDFs |
+| `pnpm e2e` | Build the app and API and run the [browser tests](#browser-tests) (needs the database); rewrites the sample PDFs |
 | `pnpm --filter e2e exec playwright install chromium` | Once, before the first `pnpm e2e` |
+| `pnpm --filter e2e e2e:smoke` | Check a deployment ([browser tests](#browser-tests)) |
 | `pnpm --filter pos icons` | Redraw the app icons from `apps/pos/public/icon.svg` |
 | `pnpm --filter api db:migrate` | Apply and create Prisma migrations |
 | `pnpm --filter api db:seed` | Demo catalogue: 15 products, 120 variants, plus the misc item (refuses non-local URLs, as `db:seed:large` does) |
 | `pnpm --filter api db:seed:large` | 4,000 variants for the performance demo |
 | `pnpm --filter api db:reset` | Drop and recreate the local database (refuses non-local URLs) |
+
+## Browser tests
+
+```bash
+docker compose up -d db
+pnpm e2e
+```
+
+They use ports 4173, 4174 and 3100, so stop `pnpm --filter pos preview` first; `pnpm dev` can keep
+running. The tests with the real API create a database called `pos_e2e` and **empty it before every
+test**. Your `pos` database is not touched: only a local database with `e2e` in its name is
+accepted (`E2E_DATABASE_URL` to choose another). CI runs them on `main`, and on any branch from
+Actions → CI → Run workflow.
+
+To check a deployment (Git Bash, macOS or Linux):
+
+```bash
+E2E_BASE_URL=https://apparel-pos-34k.pages.dev \
+E2E_API_URL=https://apparel-pos-api.onrender.com \
+pnpm --filter e2e e2e:smoke
+```
+
+It only reads. With `E2E_ENROL_CODE` as well, it also enrols that terminal, whose current device
+can then no longer sync. `pnpm build` is not needed, but `@pos/core` must have been built once.
 
 ## Deployment and backups
 
@@ -160,5 +185,5 @@ apps/pos            React + Vite terminal app
 apps/api            NestJS API with Prisma
 packages/core       Shared domain code, used by both apps
 packages/tsconfig   Shared TypeScript configs
-e2e                 Playwright tests of the built app, with a stub API
+e2e                 Playwright tests of the built app, with a stub API and with the real one
 ```

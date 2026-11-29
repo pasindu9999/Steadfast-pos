@@ -23,7 +23,7 @@
     "e2e": {
       "dependsOn": ["^build"],
       "cache": false,
-      "passThroughEnv": ["PLAYWRIGHT_*"]
+      "passThroughEnv": ["CI", "E2E_*", "PLAYWRIGHT_*"]
     },
     "test:int": {
       "dependsOn": ["^build", "db:generate"],

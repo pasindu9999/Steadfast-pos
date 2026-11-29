@@ -8,6 +8,7 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:render": "prisma migrate deploy && node dist/main.js",
+    "start:e2e": "tsc -p tsconfig.seed.json && node dist-seed/scripts/e2e-prepare.js && node dist/main.js",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "test:int": "vitest run --config vitest.int.config.ts",

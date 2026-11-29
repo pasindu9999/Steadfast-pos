@@ -155,7 +155,6 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **Handoff, decisions made:** updates apply only on a tap between sales and never reload another busy tab; auto-print is off by default; the ABN is a placeholder; the print service adds the measured page length.
 - **Handoff, working here:** `pnpm e2e` builds first and rewrites `e2e/artifacts/*.pdf`; run `playwright install chromium` once; jsdom loads no images, so tests fire `load` on the QR before expecting a print.
 - **Handoff, verified:** besides the tests (headless Chromium), the sample PDFs and screens were looked at. No printer, scanner, iPad, Android tablet or installed app was tried, and no printed QR was scanned.
-- **Handoff, for deploy and tests (P8):** serve `sw.js` and `index.html` uncached on Pages; P8-5 still needs the real-API scenarios and a CI job.
 - **No task yet:** 58 mm paper is not supported; the layout and QR sizes assume 80 mm.
 - **No task yet:** direct ESC/POS printing (WebUSB or Web Serial) and the cash-drawer kick are not built; every print goes through the browser's dialog.
 - **Check on hardware:** the till states the page length (`80mm × length`). A driver with a shorter fixed paper size might shrink or split a long receipt.
@@ -218,7 +217,8 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **P9-1:** pull sends `categoryId` but no category names, so the terminal can't show or filter by category.
 - **No task yet:** a device that is already enrolled can't enrol again, so a terminal halted by a revoked token, `SEQ_REUSED` or `SEQ_GAP` stays red until the server side is fixed. Re-enrolling must keep unsynced events and set each counter to the higher of local and server.
 - **No task yet:** once a push or pull acknowledges a `parked` return, its restock leaves the local figure until the server has the sale and applies it.
-- **P8-5:** add a Playwright CI job on `main` (ARCH §8.6). `pnpm e2e` exists (P7); scenarios (a) to (c) against the real API are still to be written.
+- **P8-5:** scenarios (a) to (d) pass locally against the real API and the CI `e2e` job is added. Tick it after that job is green on `main`.
+- **No task yet:** with the real API under test, `pg` warns that `client.query()` was called while a query was running; the trace goes through Prisma's `adapter-pg`. Check before moving to `pg` 9.
 - **No task yet:** `pnpm audit` in CI and Dependabot (ARCH §11).
 - **No task yet:** `stores` has no column for the ABN or returns policy printed on receipts (ARCH §7.5), so both are fixed text in `print/receipt-text.ts`, nor for the manager discount threshold (`core` defaults it to 20%).
 - **P4-2:** a "misc item" has no variant, but `sale_lines.variant_id` and the `SALE_COMPLETED` contract require one.
