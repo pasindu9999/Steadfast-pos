@@ -112,12 +112,12 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - [x] **P8-6** 🟨 Uptime monitor on `/v1/health`; Sentry DSNs set via env (optional).
 
 ## Phase 9 — Final polish and submission (≈ 3–4 h, last)
-- [ ] **P9-1** 🟨 UI polish: consistent spacing and typography, empty and loading states, toasts, size ordering XS→XL, colour swatches, tablet layout check (iPad and Android sizes).
-- [ ] **P9-2** 🟨 Accessibility pass: keyboard-only checkout, focus outlines, aria-live for scan feedback and badge changes, contrast check.
-- [ ] **P9-3** 🟨 Performance check with `db:seed:large`: time a scan to the cart updating, cold start offline. Record the numbers in the README.
+- [x] **P9-1** 🟨 UI polish: consistent spacing and typography, empty and loading states, toasts, size ordering XS→XL, colour swatches, tablet layout check (iPad and Android sizes).
+- [x] **P9-2** 🟨 Accessibility pass: keyboard-only checkout, focus outlines, aria-live for scan feedback and badge changes, contrast check.
+- [x] **P9-3** 🟨 Performance check with `db:seed:large`: time a scan to the cart updating, cold start offline. Record the numbers in the README.
 - [ ] **P9-4** 🟥 README.md: overview, live URLs, demo enrolment codes and PINs, a 2-minute "how to test offline" script (DevTools → Offline steps, two-tab conflict demo), local setup, scripts, architecture link, known limitations.
 - [ ] **P9-5** 🟥 Final review of `ARCHITECTURE.md`: matches what was built; mark anything designed but not built as "Designed, not built in MVP".
-- [ ] **P9-6** 🟥 Demo watermark: footer and receipt header "Demo — © Udara Kurukulasooriya"; demo data only.
+- [x] **P9-6** 🟥 Demo watermark: footer and receipt header "Demo — © Udara Kurukulasooriya"; demo data only.
 - [ ] **P9-7** 🟨 Screen recording (2–3 min): offline sale → badge → reconnect sync → −1 conflict → offline return → print. Link it in the README.
 - [ ] **P9-8** 🟥 Submission: repo link, live URL, short email/WhatsApp summary highlighting the sync guarantees and the cost (≈ US$8/month).
 
@@ -147,6 +147,9 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 ---
 
 ## Follow-ups (log items found during work; don't fix silently)
+- **Check on hardware:** the scan box keeps the focus, which may open the on-screen keyboard on a tablet. Left as it is: suppressing the keyboard would stop typed search there.
+- **No task yet:** a fully returned sale says "Part of this sale has been returned, so it can't be voided".
+- **No task yet:** after a recent sale is picked in Returns, the lookup box still shows the previous entry.
 - **No task yet:** the back office can't add a size or colour to an existing product, change one's size or colour, or manage categories.
 - **No task yet:** error reports have no messages, and the till's stack traces are minified (no source maps are uploaded), so a till error may be hard to trace.
 - **No task yet:** error monitoring misses failures while the API starts, failures the till handles itself (such as sync) and anything that happens offline.
@@ -154,11 +157,21 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **No task yet:** back-office sign-in is a short staff PIN, its lockout is in memory, and anyone who knows a store code can lock that store's sign-in for 5 minutes. A real shop needs a password or second factor (ARCH §11).
 - **No task yet:** two managers with the same PIN can't sign in to the back office, and nothing warns them why.
 - **No task yet:** the back office's sales view shows one day, with no range or export, and its GST is not reduced for returns.
+- **Handoff, Phase 9 polish (P9-1, P9-2, P9-3, P9-6):** a fitted sale screen, restyled returns, enrolment and back office, colour swatches, screen-reader announcements, axe and keyboard tests, speed figures (docs/PERFORMANCE.md) and the demo footer.
+- **Handoff, decisions made:** portrait docks totals and payment below the cart; the tablet keyboard is left alone; the watermark is in the footers, not the receipt header; the first beep plays just after the item is drawn; there is no animation.
+- **Handoff, working here:** `wide:` and `fit:` are in `index.css`; `print.css` styles receipts through `TotalRow`'s `flex` and `data-large`; `E2E_SCREENS=<folder>` takes screenshots (git-ignored for `before/` and `after/`) and `E2E_PERF=1` times the till.
+- **Handoff, verified:** on 29 Nov lint, typecheck, unit, integration and browser tests passed, and screens were reviewed at 1024×768, 820×1180 and 1280×800 (layout also tested once at 800×1280 and 960×600). No real device or screen reader was used.
+- **Handoff, left to do:** P9-4 (link docs/PERFORMANCE.md from the README), P9-5, P9-7 and P9-8.
+- **No task yet:** the "Update available" message can cover the bottom of a full cart in landscape, and covers the end of the scan box in portrait.
+- **No task yet:** swatches come from a fixed list in `catalog/colour-swatch.ts`; a colour name added in the back office has none.
+- **No task yet:** a change of the sync badge during a payment or approval step isn't read out, as the screen behind the step is inert.
+- **No task yet:** in portrait, the refund and "Complete return" are below the lines, so a long sale needs scrolling to reach them.
+- **Check by hand:** accessibility is checked by axe and keyboard tests only; no screen reader (VoiceOver, TalkBack, NVDA) has been tried.
 - **Handoff, Phase 8 built (P8-1 to P8-6):** the demo is live on Render, Neon and Pages; back office (`admin/`, ARCH §5.2, §7.1); `backup.yml`; Playwright against the real API, and smoke checks (§12); optional Sentry (`monitoring/`, §8.1).
 - **Handoff, decisions made:** the back-office token is kept in memory only; `DEMO_MODE` makes enrolment codes reusable; Render waits for every check on a commit, Pages does not; error reports are an allow-list with no messages.
 - **Handoff, working here:** `pnpm e2e` needs the Docker database and empties `pos_e2e`; without a DSN neither app sends anything; monitoring tests capture reports through the `transport` argument.
 - **Handoff, verified:** CI was green on `main` at 1c5ed6f, and the live smoke checks passed; a backup to R2 was restored and an offline sale on the live till synced on 29 Nov. Error monitoring has never been tried against a real Sentry project.
-- **Handoff, left to do:** Phase 9. The uptime monitor is set up; Sentry DSNs are optional (docs/DEPLOY.md §10).
+- **Handoff, left to do (Phase 8):** the uptime monitor is set up; Sentry DSNs are optional (docs/DEPLOY.md §10).
 - **Handoff, Phase 7 built (P7-1, P7-2):** `pwa/` (updater, idle rule, toast) with `pwa.config.ts`; `print/` (print service, `print.css`, auto-print, reprint); Playwright in `e2e/` with a stub API (ARCH §7.5, §7.6).
 - **Handoff, decisions made:** updates apply only on a tap between sales and never reload another busy tab; auto-print is off by default; the ABN is a placeholder; the print service adds the measured page length.
 - **Handoff, working here:** `pnpm e2e` builds first and rewrites `e2e/artifacts/*.pdf`; run `playwright install chromium` once; jsdom loads no images, so tests fire `load` on the QR before expecting a print.
@@ -195,12 +208,9 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **No task yet:** a sale does not record which manager approved a discount, quantity or misc item.
 - **No task yet:** the sale on the till and the cashier login are in memory, so a manual reload or a closed tab loses them (parked sales survive). An app update waits until no sale is open.
 - **No task yet:** returns are listed on the till only under their sale, so a return of a sale known only from its code is listed only while that code is looked up.
-- **P9-1:** the cash dialog needs scrolling on screens under about 820 px high.
-- **P9-1 / P9-2:** the enrolment screen has no styling: its fields have no borders, its button looks like text, and the tap targets are under 48 px. Seen on the live demo.
-- **P9-1:** on a tablet, the always-focused scan box may keep opening the on-screen keyboard.
 - **No task yet:** while a dialog is open a scan cannot confirm it, but its characters still land in the focused field.
 - **No task yet:** any cashier can resume or discard any parked sale, approvals included, and parked sales never expire.
-- **P9-3:** the till has been run in headless desktop Chrome, not on a tablet or with a real scanner (including PIN hashing speed). The POS bundle is about 720 kB (229 kB gzipped), of which error monitoring added about 32 kB.
+- **Check on hardware:** the till has run only in headless desktop Chrome. Not tried: an iPad, Android tablet or Chromebook, a real scanner, PIN hashing speed on a tablet, or the cold-start target on a laptop (docs/PERFORMANCE.md).
 - **Handoff, Phase 3 built (P3-1 to P3-6):** `apps/pos` has the Dexie database (`db/`), enrolment, API client and pull (`sync/`), catalogue index and `useAvailable` (`catalog/`), `commitSale` (`checkout/`) and PIN checks (`staff/`).
 - **Handoff, for the UI (P4):** call `commitSale(cart, tender)` with price, SKU and name snapshots from the `CatalogIndex` entry; word each `CheckoutError` code for the cashier; log in with `listLoginStaff` then `verifyStaffPin` (`minRole: 'manager'` for approvals).
 - **Handoff, decisions made:** re-enrolling is refused; `https` API only (`http` on localhost); pull already marks events up to `lastAppliedSeq` synced; 5 wrong PINs lock one person for 5 minutes (ARCH §6.3, §11).
@@ -216,11 +226,11 @@ Each task has an ID, acceptance criteria (AC) and a rough estimate. Tick `[x]` o
 - **Handoff, pricing decisions:** whole-percent discounts; manager PIN when one line's combined discount is above 20%; only cash rounds to 5c; refunds are exact shares of the line total, with cash rounding kept in `roundingCents` (ARCH §6.4).
 - **Handoff, contract decisions:** return lines use `saleLineNo` (the QR carries line totals, ARCH §7.4); pull includes `store` (§4.6); schemas check shape and limits, never arithmetic.
 - **No task yet:** a terminal is not told when a return it saw as `parked` is later rejected (for example `OVER_RETURN`). It shows only under Sync issues in the back office.
-- **No task yet:** `ShortcutsAndParking.test.tsx` ("ignores them on an empty cart") sometimes fails in a full run (seen again in Phase 7) and passes on rerun; it may fire the key before the listener is attached.
+- **No task yet:** `ShortcutsAndParking.test.tsx` ("ignores them on an empty cart") sometimes fails in a full run (seen again in Phases 7 and 9) and passes on rerun; it may fire the key before the listener is attached.
 - **No task yet:** rejected events, and parked returns whose sale never arrives or was rejected, are listed under Sync issues but can't be replayed or dismissed, so the list only grows.
 - **No task yet:** the server does not recompute refund amounts, return totals or refund rounding, and `returns` has no flags column. It does not enforce the same-day void rule either.
 - **No task yet:** contracts allow any int4 quantity. An absurd one is accepted and flagged `total_mismatch`; only one that overflows a stock column is rejected. Consider a cap in `core`.
-- **P9-1:** pull sends `categoryId` but no category names, so the terminal can't show or filter by category.
+- **No task yet:** pull sends `categoryId` but no category names, so the terminal can't show or filter by category.
 - **No task yet:** a device that is already enrolled can't enrol again, so a terminal halted by a revoked token, `SEQ_REUSED` or `SEQ_GAP` stays red until the server side is fixed. Re-enrolling must keep unsynced events and set each counter to the higher of local and server.
 - **No task yet:** once a push or pull acknowledges a `parked` return, its restock leaves the local figure until the server has the sale and applies it.
 - **No task yet:** with the real API under test, `pg` warns that `client.query()` was called while a query was running; the trace goes through Prisma's `adapter-pg`. Check before moving to `pg` 9.

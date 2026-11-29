@@ -16,11 +16,15 @@ export function ParkButtons() {
   const count = useLiveQuery(() => listParkedSales(database), [database])?.length ?? 0;
 
   return (
-    <div className="grid grid-cols-2 gap-2">
-      <Button disabled={empty || committing} onClick={() => void parkCurrentSale(deps, staffName)}>
+    <div className="col-span-2 grid grid-cols-2 gap-2 wide:col-span-4">
+      <Button
+        tight
+        disabled={empty || committing}
+        onClick={() => void parkCurrentSale(deps, staffName)}
+      >
         Park sale
       </Button>
-      <Button disabled={count === 0} onClick={() => openDialog({ type: 'parked' })}>
+      <Button tight disabled={count === 0} onClick={() => openDialog({ type: 'parked' })}>
         Parked sales ({count})
       </Button>
     </div>

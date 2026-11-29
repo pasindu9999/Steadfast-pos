@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { productFixture, variantFixture } from '../test/fixtures';
 import { createKeyClock } from '../test/key-clock';
@@ -75,12 +75,57 @@ describe('scanning', () => {
     await waitFor(() => expect(cartLines()[1]!.dataset.flash).toBe('false'), { timeout: 2000 });
   });
 
+  it('scrolls the line just scanned into view, new or not', async () => {
+    const scrolled: string[] = [];
+    // jsdom has no layout, so no `scrollIntoView` of its own.
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.textContent ?? '');
+    };
+    onTestFinished(() => {
+      Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    });
+    const { scan } = await openTill();
+
+    await scan(LINEN_BARCODE);
+    await scan(TEE_BARCODE);
+
+    expect(scrolled.at(-1)).toContain('Summer Tee — Navy / L');
+
+    // One more of an item further up the cart.
+    await scan(LINEN_BARCODE);
+
+    expect(scrolled.at(-1)).toContain('Linen Shirt — Black / M');
+  });
+
   it('announces what was added', async () => {
     const { scan } = await openTill();
 
     await scan(LINEN_BARCODE);
 
     expect(screen.getByTestId('announcement').textContent).toBe('Added Linen Shirt — Black / M');
+  });
+
+  it('announces a second scan, a removal and an unknown code', async () => {
+    const { scan, user } = await openTill();
+    const announced = () => screen.getByTestId('announcement').textContent;
+
+    await scan(LINEN_BARCODE);
+    await scan(LINEN_BARCODE);
+
+    expect(announced()).toBe('Added Linen Shirt — Black / M, quantity 2');
+
+    await user.click(screen.getByRole('button', { name: 'Remove Linen Shirt — Black / M' }));
+
+    expect(announced()).toBe('Removed Linen Shirt — Black / M');
+
+    await scan(UNKNOWN);
+    expect(announced()).toBe(`No item with code ${UNKNOWN}`);
+    // The same words again are a new announcement, so they are put in afresh.
+    const first = screen.getByTestId('announcement').firstChild;
+    await scan(UNKNOWN);
+
+    expect(announced()).toBe(`No item with code ${UNKNOWN}`);
+    expect(screen.getByTestId('announcement').firstChild).not.toBe(first);
   });
 
   it('drops whatever had been typed in the box', async () => {

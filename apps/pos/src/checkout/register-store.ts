@@ -31,8 +31,6 @@ interface RegisterValues {
   /** A scan arrived while a dialog was open. */
   scanIgnored: boolean;
   notice: Notice | null;
-  /** Read out by screen readers. */
-  announcement: string;
   flashKey: string | null;
 }
 
@@ -46,7 +44,7 @@ export interface RegisterState extends RegisterValues {
   /** Clears the search and any message. */
   dismiss: () => void;
   /** A line was added or changed by a scan or a search. */
-  added: (key: string, announcement: string) => void;
+  added: (key: string) => void;
   reset: () => void;
 }
 
@@ -56,7 +54,6 @@ const INITIAL: RegisterValues = {
   dialog: null,
   scanIgnored: false,
   notice: null,
-  announcement: '',
   flashKey: null,
 };
 
@@ -72,10 +69,10 @@ export function createRegisterStore() {
     ignoreScan: () => set({ scanIgnored: true }),
     showNotice: (notice) => set({ notice, search: '', highlighted: null }),
     dismiss: () => set({ notice: null, search: '', highlighted: null }),
-    added: (flashKey, announcement) => {
+    added: (flashKey) => {
       clearTimeout(flashTimer);
       flashTimer = setTimeout(() => set({ flashKey: null }), FLASH_MS);
-      set({ flashKey, announcement, notice: null, search: '', highlighted: null });
+      set({ flashKey, notice: null, search: '', highlighted: null });
     },
     reset: () => {
       clearTimeout(flashTimer);

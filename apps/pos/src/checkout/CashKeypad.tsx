@@ -20,7 +20,12 @@ export function CashKeypad({ onKey }: { onKey: (key: KeypadKey) => void }) {
   return (
     <div role="group" aria-label="Keypad" className="grid grid-cols-3 gap-2">
       {KEYS.map(({ key, face, name }) => (
-        <Button key={key} aria-label={name} className="text-xl" onClick={() => onKey(key)}>
+        <Button
+          key={key}
+          aria-label={name}
+          className="min-h-14 text-2xl"
+          onClick={() => onKey(key)}
+        >
           {face}
         </Button>
       ))}

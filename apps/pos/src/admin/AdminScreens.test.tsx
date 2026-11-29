@@ -10,6 +10,7 @@ import {
   SERVER,
 } from '../test/fake-admin-server';
 import { renderAdmin } from '../test/render-admin';
+import { DEMO_FOOTER } from '../print/receipt-text';
 
 const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
 const signInButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Sign in' });
@@ -45,6 +46,17 @@ describe('back office sign-in', () => {
 
     expect(await screen.findByRole('heading', { name: 'Back office sign-in' })).toBeTruthy();
     expect(server.requests).toEqual([]);
+  });
+
+  it('carries the demo watermark in its footer, signed in or not', async () => {
+    const { user } = await openSignIn();
+    const footer = () => screen.getByRole('contentinfo').textContent;
+
+    expect(footer()).toBe(DEMO_FOOTER);
+    await signIn(user);
+    await findProducts();
+
+    expect(footer()).toBe(DEMO_FOOTER);
   });
 
   it('offers the way back to the till', async () => {

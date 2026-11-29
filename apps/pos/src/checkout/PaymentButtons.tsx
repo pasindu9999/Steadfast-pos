@@ -9,10 +9,10 @@ export function PaymentButtons() {
   const empty = useCart((cart) => cart.lines.length === 0);
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="col-span-full grid grid-cols-2 gap-3">
       <Button
-        variant="primary"
-        className="min-h-16 text-xl"
+        variant="pay"
+        className="min-h-20 text-2xl"
         disabled={empty}
         aria-keyshortcuts="F2"
         onClick={() => startPayment(deps, 'cash')}
@@ -20,8 +20,8 @@ export function PaymentButtons() {
         Cash <KeyHint name="F2" />
       </Button>
       <Button
-        variant="primary"
-        className="min-h-16 text-xl"
+        variant="pay"
+        className="min-h-20 text-2xl"
         disabled={empty}
         aria-keyshortcuts="F3"
         onClick={() => startPayment(deps, 'card')}

@@ -2,6 +2,7 @@ import { useRef, type FormEvent } from 'react';
 
 import { Button } from '../ui/Button';
 import { useServices } from '../ui/context';
+import { SCAN_INPUT } from '../ui/styles';
 
 interface LookupFieldProps {
   /** Resolves to whether a sale was found. */
@@ -41,7 +42,7 @@ export function LookupField({ onEntry }: LookupFieldProps) {
         autoComplete="off"
         spellCheck={false}
         placeholder="Scan the receipt code, or type the receipt number"
-        className="min-h-14 w-full rounded-md border-2 border-slate-700 px-4 text-xl"
+        className={SCAN_INPUT}
       />
       <Button type="submit" variant="primary" className="min-h-14">
         Find

@@ -30,7 +30,7 @@ export function CardRefundDialog({ amountCents, onApproved }: CardRefundDialogPr
 
   return (
     <Dialog title="Card refund" onClose={close}>
-      <TotalRow label="To refund" id="refund-card-total" value={formatAUD(amountCents)} large />
+      <TotalRow label="To refund" id="refund-card-total" value={formatAUD(amountCents)} hero />
       <p>Refund the card on the EFTPOS terminal.</p>
       <TextField
         autoFocus
@@ -44,7 +44,7 @@ export function CardRefundDialog({ amountCents, onApproved }: CardRefundDialogPr
         <Button variant="primary" className="min-h-16 flex-1 text-xl" onClick={approved}>
           Yes, approved
         </Button>
-        <Button variant="danger" onClick={close}>
+        <Button variant="danger" className="min-h-16" onClick={close}>
           No, declined
         </Button>
       </div>

@@ -5,11 +5,12 @@ import { v7 as uuidv7 } from 'uuid';
 
 import { ApiRequestError } from '../../sync/api-client';
 import { Button } from '../../ui/Button';
+import { ColourSize } from '../../ui/ColourSize';
 import { TextField } from '../../ui/TextField';
 import { adminMessage } from '../admin-message';
 import { useAdminCall } from '../context';
 import { Message, type Notice } from '../Message';
-import { CELL, INPUT, LINK } from '../styles';
+import { CELL, FIGURE, HEAD, INPUT, LINK, PAGE_TITLE, TABLE } from '../styles';
 import { readDelivery } from './delivery';
 
 const COLUMNS = ['Variant', 'SKU', 'In stock', 'Quantity received'];
@@ -76,19 +77,23 @@ export function ReceiveStockForm({
 
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="space-y-4">
-      <h2 className="text-2xl font-bold">Receive stock</h2>
+      <h2 className={PAGE_TITLE}>Receive stock</h2>
       <p>
         {product.name}.{' '}
         <Link to={`/admin/products/${product.id}`} className={LINK}>
           Back to the product
         </Link>
       </p>
-      <div className="overflow-x-auto">
+      <div className={TABLE}>
         <table className="w-full">
           <thead>
             <tr>
               {COLUMNS.map((name) => (
-                <th key={name} scope="col" className={CELL}>
+                <th
+                  key={name}
+                  scope="col"
+                  className={`${HEAD} ${name === 'In stock' ? FIGURE : ''}`}
+                >
                   {name}
                 </th>
               ))}
@@ -97,11 +102,13 @@ export function ReceiveStockForm({
           <tbody>
             {variants.map(({ id, color, size, sku, onHand }) => (
               <tr key={id}>
-                <th scope="row" className={CELL}>
-                  {color} / {size}
+                <th scope="row" className={`${CELL} whitespace-nowrap`}>
+                  <ColourSize color={color} size={size} />
                 </th>
                 <td className={CELL}>{sku}</td>
-                <td className={CELL}>{onHand}</td>
+                <td className={`${CELL} ${FIGURE} ${onHand < 0 ? 'font-bold text-red-800' : ''}`}>
+                  {onHand}
+                </td>
                 <td className={CELL}>
                   <input
                     aria-label={`Quantity received of ${color} / ${size}`}

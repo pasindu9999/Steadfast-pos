@@ -1,5 +1,6 @@
 import { useId } from 'react';
 
+import { ERROR_TEXT } from '../../ui/styles';
 import { INPUT } from '../styles';
 import { useAdminQuery } from '../use-admin-query';
 
@@ -15,7 +16,7 @@ export function CategorySelect({
 
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block">
+      <label htmlFor={id} className="block font-semibold">
         Category
       </label>
       <select
@@ -31,7 +32,7 @@ export function CategorySelect({
           </option>
         ))}
       </select>
-      {error !== null && <p className="font-semibold text-red-800">{error}</p>}
+      {error !== null && <p className={ERROR_TEXT}>{error}</p>}
     </div>
   );
 }

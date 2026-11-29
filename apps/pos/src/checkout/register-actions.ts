@@ -100,7 +100,7 @@ function addToCart(deps: ActionDeps, change: (cart: Cart) => CartResult): void {
   }
   applyQuantity(deps, change, (cart, key) => {
     deps.cart.getState().replace(cart);
-    deps.register.getState().added(key, `Added ${findLine(cart, key)?.name ?? 'item'}`);
+    deps.register.getState().added(key);
     deps.beep('ok');
   });
 }

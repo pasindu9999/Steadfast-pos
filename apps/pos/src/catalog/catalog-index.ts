@@ -27,6 +27,8 @@ export interface CatalogIndex {
   readonly size: number;
   /** The placeholder for unknown items. It is never scanned or searched. */
   readonly miscItem: CatalogEntry | undefined;
+  /** A sellable variant by its id, to show more of a line than it stored. */
+  byVariantId(variantId: string): CatalogEntry | undefined;
   /** An exact barcode or SKU match, trying the exact case first. */
   lookup(code: string): CatalogEntry | undefined;
   /** Entries in which every word of the query starts a word, best matches first. */
@@ -122,9 +124,12 @@ export function buildCatalogIndex(
     return { entry, name: name.join(' '), words: ` ${[...name, ...rest].join(' ')} ` };
   });
 
+  const byId = new Map(entries.map((entry) => [entry.variantId, entry]));
+
   return {
     size: entries.length,
     miscItem,
+    byVariantId: (variantId) => byId.get(variantId),
     lookup(code) {
       const key = code.trim();
       if (key === '') return undefined;

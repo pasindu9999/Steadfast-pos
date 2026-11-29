@@ -2,7 +2,8 @@ import type { AdminVariant, UpdateVariantRequest } from '@pos/core';
 import { useState } from 'react';
 
 import { Button } from '../../ui/Button';
-import { CELL, INPUT } from '../styles';
+import { ColourSize } from '../../ui/ColourSize';
+import { CELL, FIGURE, INPUT } from '../styles';
 import { priceInput } from './price-text';
 import { variantChanges } from './product-changes';
 
@@ -15,9 +16,10 @@ interface VariantEditorProps {
 }
 
 const FIELDS = [
-  { field: 'sku', name: 'SKU', inputMode: 'text' },
-  { field: 'barcode', name: 'Barcode', inputMode: 'text' },
-  { field: 'price', name: 'Price', inputMode: 'decimal' },
+  // Wide enough for a whole SKU or 13-digit barcode on a tablet held upright.
+  { field: 'sku', name: 'SKU', inputMode: 'text', width: 'min-w-36' },
+  { field: 'barcode', name: 'Barcode', inputMode: 'text', width: 'min-w-36' },
+  { field: 'price', name: 'Price', inputMode: 'decimal', width: 'min-w-20' },
 ] as const;
 
 /** One variant's row on the product page. */
@@ -37,11 +39,11 @@ export function VariantEditor({ variant, busy, onSave, onProblem }: VariantEdito
 
   return (
     <tr>
-      <th scope="row" className={CELL}>
-        {label}
+      <th scope="row" className={`${CELL} whitespace-nowrap`}>
+        <ColourSize color={variant.color} size={variant.size} />
         {!variant.isActive && <span className="block font-normal">Archived</span>}
       </th>
-      {FIELDS.map(({ field, name, inputMode }) => (
+      {FIELDS.map(({ field, name, inputMode, width }) => (
         <td key={field} className={CELL}>
           <input
             aria-label={`${name} for ${label}`}
@@ -52,11 +54,13 @@ export function VariantEditor({ variant, busy, onSave, onProblem }: VariantEdito
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !busy) save();
             }}
-            className={`${INPUT} min-w-28`}
+            className={`${INPUT} ${width}`}
           />
         </td>
       ))}
-      <td className={CELL}>{variant.onHand}</td>
+      <td className={`${CELL} ${FIGURE} ${variant.onHand < 0 ? 'font-bold text-red-800' : ''}`}>
+        {variant.onHand}
+      </td>
       <td className={`${CELL} whitespace-nowrap`}>
         <Button aria-label={`Save ${label}`} disabled={busy} onClick={save}>
           Save

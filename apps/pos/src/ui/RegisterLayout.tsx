@@ -11,6 +11,7 @@ import { useOpenReturns } from '../returns/use-open-returns';
 import { Announcer } from './Announcer';
 import { AppHeader } from './AppHeader';
 import { useCart, useRegisterState, useServices } from './context';
+import { DemoFooter } from './DemoFooter';
 
 const INTERACTIVE = 'a, button, input, select, textarea, label, [role="option"]';
 
@@ -83,6 +84,10 @@ export function RegisterLayout() {
   // The next cashier starts with a clean screen.
   useEffect(() => () => stores.register.getState().reset(), [stores]);
 
+  // The sale screen fits the window and scrolls inside. Other screens, receipts among them, scroll
+  // as pages, which printing needs.
+  const fitted = pathname === '/';
+
   /** A tap on empty space must not leave the focus nowhere. */
   function refocus(event: MouseEvent<HTMLDivElement>) {
     if (!(event.target as Element).closest(INTERACTIVE)) scanFocus.focus();
@@ -90,11 +95,16 @@ export function RegisterLayout() {
 
   return (
     <>
-      <div className="flex min-h-screen flex-col" inert={dialogOpen} onClick={refocus}>
+      <div
+        className={`flex min-h-dvh flex-col ${fitted ? 'fit:h-dvh' : ''}`}
+        inert={dialogOpen}
+        onClick={refocus}
+      >
         <AppHeader />
-        <main className="flex-1 p-4">
+        <main className="min-h-0 flex-1 px-3 pt-3">
           <Outlet />
         </main>
+        <DemoFooter />
       </div>
       <DialogHost />
       <Announcer />

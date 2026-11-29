@@ -1,7 +1,7 @@
 import { type AdminDailySalesResponse, formatAUD } from '@pos/core';
 
 import { formatStoreTime } from '../../ui/format-time';
-import { CELL } from '../styles';
+import { CAPTION, CELL, FIGURE, HEAD, TABLE } from '../styles';
 import { methodNames } from './method-names';
 
 const COLUMNS = ['Time', 'Receipt', 'Till', 'Paid by', 'Total', 'Notes'];
@@ -22,13 +22,13 @@ export function SalesTable({
   timeZone: string;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className={TABLE}>
       <table className="w-full">
-        <caption className="text-left text-lg font-bold">Sales on this day</caption>
+        <caption className={CAPTION}>Sales on this day</caption>
         <thead>
           <tr>
             {COLUMNS.map((name) => (
-              <th key={name} scope="col" className={CELL}>
+              <th key={name} scope="col" className={`${HEAD} ${name === 'Total' ? FIGURE : ''}`}>
                 {name}
               </th>
             ))}
@@ -41,8 +41,8 @@ export function SalesTable({
               <td className={CELL}>{sale.receiptNo}</td>
               <td className={CELL}>{sale.terminalCode}</td>
               <td className={CELL}>{methodNames(sale.methods)}</td>
-              <td className={CELL}>{formatAUD(sale.totalCents)}</td>
-              <td className={CELL}>
+              <td className={`${CELL} ${FIGURE}`}>{formatAUD(sale.totalCents)}</td>
+              <td className={`${CELL} font-semibold text-amber-900`}>
                 {[
                   ...(sale.status === 'voided' ? ['Voided'] : []),
                   ...sale.flags.map((flag) => FLAG_NAMES[flag] ?? flag),

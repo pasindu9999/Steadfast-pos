@@ -4,6 +4,7 @@ import { useStore } from 'zustand';
 
 import { Button } from '../ui/Button';
 import { useCart, useRegisterState, useServices, useSession } from '../ui/context';
+import { WARNING } from '../ui/styles';
 import { isTillIdle } from './till-idle';
 
 /** Says that a new version is ready. It never takes the focus and never interrupts (ARCH §7.6). */
@@ -34,16 +35,26 @@ export function UpdateToast() {
     });
   };
 
+  // Bottom left. In portrait the sale screen has its payment buttons there and its cart above, so
+  // the message lies over the end of the scan box, where it covers no button.
+  const place =
+    pathname === '/'
+      ? 'top-18 right-4 wide:top-auto wide:right-auto wide:bottom-4 wide:left-4'
+      : 'bottom-4 left-4';
+
   return (
-    <div role="status" className="fixed bottom-4 left-4 z-[4] max-w-xs print:hidden">
+    <div role="status" className={`fixed z-[4] max-w-md print:hidden ${place}`}>
       {available && (
-        <div className="space-y-2 rounded-md border-2 border-slate-900 bg-white p-3 text-slate-900 shadow-lg">
-          <p className="font-bold">Update available</p>
-          <p>
-            {idle ? 'You will enter your PIN again.' : 'Finish the current sale or return first.'}
-          </p>
+        <div className={`${WARNING} flex items-center gap-3 py-1.5 pr-1.5 pl-3 text-sm shadow-xl`}>
+          <div>
+            <p className="font-bold">Update available</p>
+            <p>
+              {idle ? 'You will enter your PIN again.' : 'Finish the current sale or return first.'}
+            </p>
+          </div>
           <Button
             variant="primary"
+            className="shrink-0"
             disabled={!idle || applying}
             onClick={() => updates.apply(idleNow)}
           >

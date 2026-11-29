@@ -1,8 +1,9 @@
 import { Button } from '../../ui/Button';
 import { formatStoreDateTime } from '../../ui/format-time';
+import { CHIP_AMBER, CHIP_RED, EMPTY } from '../../ui/styles';
 import { useAdminSession } from '../context';
 import { QueryState } from '../QueryState';
-import { CELL } from '../styles';
+import { CELL, HEAD, PAGE_TITLE, TABLE } from '../styles';
 import { useAdminQuery } from '../use-admin-query';
 import { issueReason, issueType } from './issue-text';
 
@@ -15,7 +16,7 @@ export function SyncIssuesPage() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
-        <h2 className="text-2xl font-bold">Sync issues</h2>
+        <h2 className={PAGE_TITLE}>Sync issues</h2>
         <Button className="ml-auto" onClick={reload}>
           Refresh
         </Button>
@@ -27,18 +28,18 @@ export function SyncIssuesPage() {
       {data === null || error !== null ? (
         <QueryState error={error} onRetry={reload} />
       ) : data.issues.length === 0 ? (
-        <p>No sync issues.</p>
+        <p className={EMPTY}>No sync issues.</p>
       ) : (
         <>
           {data.total > data.issues.length && (
             <p>{`Showing the newest ${data.issues.length} of ${data.total}.`}</p>
           )}
-          <div className="overflow-x-auto">
+          <div className={TABLE}>
             <table className="w-full">
               <thead>
                 <tr>
                   {COLUMNS.map((name) => (
-                    <th key={name} scope="col" className={CELL}>
+                    <th key={name} scope="col" className={HEAD}>
                       {name}
                     </th>
                   ))}
@@ -51,7 +52,11 @@ export function SyncIssuesPage() {
                     <td className={CELL}>{formatStoreDateTime(issue.receivedAt, timeZone)}</td>
                     <td className={CELL}>{issueType(issue.type)}</td>
                     <td className={CELL}>{issue.documentNo ?? `Event ${issue.seq}`}</td>
-                    <td className={CELL}>{issue.status === 'parked' ? 'Waiting' : 'Rejected'}</td>
+                    <td className={CELL}>
+                      <span className={issue.status === 'parked' ? CHIP_AMBER : CHIP_RED}>
+                        {issue.status === 'parked' ? 'Waiting' : 'Rejected'}
+                      </span>
+                    </td>
                     <td className={CELL}>
                       {issueReason(issue)}
                       {issue.errorCode && <span className="block text-sm">{issue.errorCode}</span>}

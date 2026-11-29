@@ -8,6 +8,7 @@ import { findScanBox, renderPos } from '../test/render';
 import { CASHIER_PIN, seedShop } from '../test/shop';
 import { createTestDb } from '../test/test-db';
 import { readyDb } from '../test/checkout-fixtures';
+import { DEMO_FOOTER } from '../print/receipt-text';
 
 async function openLogin() {
   const database = await seedShop();
@@ -23,6 +24,12 @@ describe('LoginScreen', () => {
     await openLogin();
 
     expect(screen.getByRole('link', { name: 'Back office' }).getAttribute('href')).toBe('/admin');
+  });
+
+  it('carries the demo watermark in its footer', async () => {
+    await openLogin();
+
+    expect(screen.getByRole('contentinfo').textContent).toBe(DEMO_FOOTER);
   });
 
   it('lists the active staff by name, and nobody else', async () => {

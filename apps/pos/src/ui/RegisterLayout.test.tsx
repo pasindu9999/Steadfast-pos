@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { findScanBox, renderPos } from '../test/render';
 import { CASHIER, seedShop } from '../test/shop';
+import { DEMO_FOOTER } from '../print/receipt-text';
 
 async function openTill() {
   const database = await seedShop();
@@ -20,6 +21,12 @@ describe('RegisterLayout', () => {
     expect(header.textContent).toContain('Demo Boutique');
     expect(header.textContent).toContain('T1');
     expect(header.textContent).toContain('Casey Cashier');
+  });
+
+  it('carries the demo watermark in its footer', async () => {
+    await openTill();
+
+    expect(screen.getByRole('contentinfo').textContent).toBe(DEMO_FOOTER);
   });
 
   it('shows the sync badge in the header', async () => {

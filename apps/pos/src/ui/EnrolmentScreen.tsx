@@ -2,7 +2,10 @@ import { useState } from 'react';
 
 import type { TerminalState } from '../db/settings-repo';
 import type { EnrolmentInput } from '../sync/enrol-terminal';
+import { Button } from './Button';
 import { enrolmentMessage } from './enrolment-message';
+import { ERROR_TEXT, LOADING } from './styles';
+import { TextField } from './TextField';
 
 interface EnrolmentScreenProps {
   state: Exclude<TerminalState, 'ready'>;
@@ -35,52 +38,59 @@ export function EnrolmentScreen({
   }
 
   return (
-    <section>
-      <h2>Set up this terminal</h2>
+    <section className="space-y-4">
+      <h2 className="text-xl font-bold">Set up this terminal</h2>
       {state === 'not_enrolled' ? (
         <form
+          className="space-y-3"
           onSubmit={(event) => {
             event.preventDefault();
             void run(() => onEnrol({ apiUrl, enrolmentCode }));
           }}
         >
-          <p>
-            <label>
-              Server address{' '}
-              <input
-                type="url"
-                required
-                value={apiUrl}
-                onChange={(event) => setApiUrl(event.target.value)}
-              />
-            </label>
-          </p>
-          <p>
-            <label>
-              Enrolment code{' '}
-              <input
-                required
-                autoComplete="off"
-                spellCheck={false}
-                value={enrolmentCode}
-                onChange={(event) => setEnrolmentCode(event.target.value)}
-              />
-            </label>
-          </p>
-          <button type="submit" disabled={busy}>
+          <TextField
+            label="Server address"
+            type="url"
+            required
+            value={apiUrl}
+            onChange={setApiUrl}
+            error={null}
+          />
+          <TextField
+            label="Enrolment code"
+            required
+            spellCheck={false}
+            value={enrolmentCode}
+            onChange={setEnrolmentCode}
+            error={null}
+          />
+          <Button type="submit" variant="primary" className="min-h-14 w-full" disabled={busy}>
             Set up terminal
-          </button>
+          </Button>
         </form>
       ) : (
         <>
           <p>This terminal is enrolled. It needs the catalogue before it can sell.</p>
-          <button type="button" disabled={busy} onClick={() => void run(onDownload)}>
+          <Button
+            variant="primary"
+            className="min-h-14 w-full"
+            disabled={busy}
+            onClick={() => void run(onDownload)}
+          >
             Download catalogue
-          </button>
+          </Button>
         </>
       )}
-      {busy && <p role="status">Working…</p>}
-      {error !== null && <p role="alert">{error}</p>}
+      {busy && (
+        <p role="status" className={LOADING}>
+          Working…
+        </p>
+      )}
+      {error !== null && (
+        <p role="alert" className={ERROR_TEXT}>
+          {error}
+        </p>
+      )}
     </section>
   );
 }

@@ -14,14 +14,17 @@ export function SalesTotals({ totals }: { totals: AdminDailySalesResponse['total
   ] as const;
 
   return (
-    <dl className="grid max-w-md grid-cols-[1fr_auto] gap-x-6 gap-y-1">
-      {figures.map(([label, cents]) => (
+    // The first figure is the one the day is judged by, so it has a row to itself.
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {figures.map(([label, cents], index) => (
         <div
           key={label}
-          className="col-span-2 grid grid-cols-subgrid border-b border-slate-300 py-1"
+          className={`rounded-lg border bg-white p-3 ${index === 0 ? 'col-span-full border-2 border-slate-900' : 'border-slate-300'}`}
         >
-          <dt className="font-semibold">{label}</dt>
-          <dd className="text-right">{formatAUD(cents)}</dd>
+          <dt className="font-semibold text-slate-600">{label}</dt>
+          <dd className={`font-bold tabular-nums ${index === 0 ? 'text-4xl' : 'text-2xl'}`}>
+            {formatAUD(cents)}
+          </dd>
         </div>
       ))}
     </dl>

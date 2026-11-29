@@ -5,10 +5,12 @@ import { useState } from 'react';
 import { variantDisplayName } from '../../catalog/display-name';
 import { ApiRequestError } from '../../sync/api-client';
 import { Button } from '../../ui/Button';
+import { EMPTY, WARNING } from '../../ui/styles';
 import { adminMessage } from '../admin-message';
 import { useAdminCall, useAdminSession } from '../context';
 import { Message, type Notice } from '../Message';
 import { QueryState } from '../QueryState';
+import { PAGE_TITLE } from '../styles';
 import { useAdminQuery } from '../use-admin-query';
 import { DiscrepancyItem } from './DiscrepancyItem';
 
@@ -48,12 +50,12 @@ export function DiscrepancyListPage() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-4">
-        <h2 className="text-2xl font-bold">Count needed</h2>
+        <h2 className={PAGE_TITLE}>Count needed</h2>
         <Button className="ml-auto" onClick={reload}>
           Refresh
         </Button>
       </div>
-      <p className="rounded-md border-2 border-amber-600 p-2">
+      <p className={`${WARNING} p-3`}>
         Before counting, press “Sync now” on both tills, so every sale is in. Then count what is on
         the shelf.
       </p>
@@ -61,7 +63,7 @@ export function DiscrepancyListPage() {
       {data === null || error !== null ? (
         <QueryState error={error} onRetry={reload} />
       ) : data.discrepancies.length === 0 ? (
-        <p>Nothing to count.</p>
+        <p className={EMPTY}>Nothing to count.</p>
       ) : (
         data.discrepancies.map((item) => (
           <DiscrepancyItem

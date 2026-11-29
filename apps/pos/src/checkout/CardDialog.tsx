@@ -3,8 +3,9 @@ import { useState } from 'react';
 
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
-import { type CardFieldError, checkCard } from './tender';
+import { ERROR_TEXT } from '../ui/styles';
 import { TextField } from '../ui/TextField';
+import { type CardFieldError, checkCard } from './tender';
 import { TotalRow } from './TotalRow';
 import { useCartTotals } from './use-cart-totals';
 import { useCompleteSale } from './use-complete-sale';
@@ -31,7 +32,7 @@ export function CardDialog() {
 
   return (
     <Dialog title="Card payment" onClose={cancel}>
-      <TotalRow label="To pay" id="pay-total" value={formatAUD(totals.totalCents)} large />
+      <TotalRow label="To pay" id="pay-total" value={formatAUD(totals.totalCents)} hero />
       <p>Take the payment on the EFTPOS terminal.</p>
       <TextField
         autoFocus
@@ -49,7 +50,7 @@ export function CardDialog() {
       />
       <p className="text-xl font-bold">Did the EFTPOS terminal approve?</p>
       {error !== null && (
-        <p role="alert" className="font-semibold text-red-800">
+        <p role="alert" className={ERROR_TEXT}>
           {error}
         </p>
       )}
@@ -62,7 +63,7 @@ export function CardDialog() {
         >
           Yes, approved
         </Button>
-        <Button variant="danger" disabled={committing} onClick={cancel}>
+        <Button variant="danger" className="min-h-16" disabled={committing} onClick={cancel}>
           No, declined
         </Button>
       </div>

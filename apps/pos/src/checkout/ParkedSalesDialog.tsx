@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { Button } from '../ui/Button';
 import { useCart, useRegisterState, useServices } from '../ui/context';
 import { Dialog } from '../ui/Dialog';
+import { EMPTY } from '../ui/styles';
 import { listParkedSales } from './parked-sales';
 import { ParkedSaleItem } from './ParkedSaleItem';
 
@@ -17,7 +18,7 @@ export function ParkedSalesDialog() {
   return (
     <Dialog title="Parked sales" onClose={close}>
       {blocked && <p>Finish, park or clear the current sale first to resume one.</p>}
-      {parked?.length === 0 && <p>No parked sales.</p>}
+      {parked?.length === 0 && <p className={EMPTY}>No parked sales.</p>}
       <ul className="divide-y divide-slate-300">
         {parked?.map((sale, index) => (
           <ParkedSaleItem
